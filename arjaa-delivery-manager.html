@@ -1,0 +1,1788 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>ARJAA DELIVERY — لوحة المدير العام</title>
+    <style>
+      :root {
+        --bg: #f2f5f9;
+        --surface: #ffffff;
+        --surface2: #e9eef5;
+        --ink: #10233c;
+        --muted: #54657c;
+        --line: #d9e1ec;
+        --navy: #0a2144;
+        --navy2: #10315f;
+        --navy-ink: #eaf1fb;
+        --brand: #0e9f5a;
+        --brand-dark: #0a7a43;
+        --brand-soft: #e0f4e9;
+        --danger: #bc3226;
+        --danger-soft: #fbe9e7;
+        --warn: #96690a;
+        --warn-soft: #fdf1d7;
+        --info: #1d5fae;
+        --info-soft: #e4eefb;
+        --shadow: 0 1px 3px rgba(10, 33, 68, .10), 0 4px 14px rgba(10, 33, 68, .05);
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #081426;
+          --surface: #0e2038;
+          --surface2: #14304f;
+          --ink: #e9f0fa;
+          --muted: #9db1c9;
+          --line: #24405f;
+          --navy: #061831;
+          --navy2: #0d2a52;
+          --navy-ink: #eaf1fb;
+          --brand: #2fbf71;
+          --brand-dark: #2fbf71;
+          --brand-soft: #10382a;
+          --danger: #e0685e;
+          --danger-soft: #3a1e1b;
+          --warn: #e0aa3e;
+          --warn-soft: #38300f;
+          --info: #6aa5e0;
+          --info-soft: #16324f;
+          --shadow: 0 1px 3px rgba(0,0,0,.4);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0; background: var(--bg); color: var(--ink);
+        font-family: "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+        font-size: 17px; line-height: 1.75;
+      }
+      button, [role="button"], select, summary,
+      input:not([type="checkbox"], [type="radio"]) { min-height: 44px; }
+      button { font: inherit; cursor: pointer; }
+      input, select, textarea { font: inherit; }
+      h1 { font-size: 1.45rem; margin: 0 0 .3rem; line-height: 1.5; }
+      h2 { font-size: 1.2rem; margin: 0 0 .6rem; line-height: 1.5; }
+      h3 { font-size: 1.05rem; margin: 0; line-height: 1.5; }
+      .sub { color: var(--muted); font-size: .92rem; }
+      .money { font-weight: 700; }
+      [hidden] { display: none !important; }
+
+      /* ---------- Login ---------- */
+      .login-wrap { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 1.2rem; background: var(--navy); }
+      .login-card { background: var(--surface); color: var(--ink); border-radius: 18px; padding: 1.6rem 1.4rem; width: 100%; max-width: 430px; box-shadow: var(--shadow); }
+      .login-brand { text-align: center; margin-bottom: 1.1rem; }
+      .login-brand .name { font-size: 1.5rem; font-weight: 800; letter-spacing: .5px; color: var(--navy); }
+      @media (prefers-color-scheme: dark) { .login-brand .name { color: var(--ink); } }
+      .login-brand .name b { color: var(--brand); }
+      .login-brand .role { color: var(--muted); font-size: 1rem; margin-top: .15rem; }
+
+      /* ---------- Forms ---------- */
+      .field { margin-bottom: .9rem; }
+      .field label { display: block; font-weight: 600; margin-bottom: .3rem; font-size: .98rem; }
+      .field input, .field select, .field textarea {
+        width: 100%; padding: .55rem .7rem; border: 1.5px solid var(--line);
+        border-radius: 10px; background: var(--surface); color: var(--ink);
+      }
+      .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+      .checkline { display: flex; align-items: center; gap: .55rem; padding: .45rem 0; min-height: 44px; cursor: pointer; }
+      .checkline input { width: 22px; height: 22px; accent-color: var(--brand-dark); flex: none; }
+      .msg { border-radius: 10px; padding: .6rem .8rem; margin-bottom: .9rem; font-size: .95rem; }
+      .msg.error { background: var(--danger-soft); color: var(--danger); }
+      .msg.ok { background: var(--brand-soft); color: var(--brand-dark); }
+
+      /* ---------- Buttons ---------- */
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+        border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 10px; padding: .45rem 1rem; font-weight: 600; min-height: 44px;
+      }
+      .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+      .btn.navy { background: var(--navy2); border-color: var(--navy2); color: #fff; }
+      .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+      .btn.small { min-height: 38px; padding: .25rem .8rem; font-size: .92rem; }
+      .btn.block { width: 100%; }
+      .btn:disabled { opacity: .55; cursor: default; }
+      .icon-btn {
+        border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 10px; width: 44px; height: 44px; font-size: 1.05rem; flex: none;
+      }
+
+      /* ---------- App layout ---------- */
+      .app { display: flex; min-height: 100dvh; }
+      .sidebar {
+        width: 264px; flex: none; background: var(--navy); color: var(--navy-ink);
+        display: flex; flex-direction: column; position: sticky; top: 0; height: 100dvh;
+      }
+      .side-brand { padding: 1.1rem 1.1rem .7rem; }
+      .side-brand .name { font-size: 1.25rem; font-weight: 800; letter-spacing: .5px; }
+      .side-brand .name b { color: #35d07f; }
+      .side-brand .role { font-size: .9rem; opacity: .85; margin-top: .1rem; }
+      .side-user { padding: .4rem 1.1rem .9rem; border-bottom: 1px solid rgba(255,255,255,.14); }
+      .side-user .uname { font-weight: 700; }
+      .side-user .urole { font-size: .88rem; opacity: .85; }
+      nav.side-nav { padding: .7rem .6rem; overflow-y: auto; flex: 1; }
+      .nav-group { font-size: .82rem; opacity: .7; padding: .7rem .5rem .25rem; }
+      .nav-item {
+        display: flex; align-items: center; gap: .6rem; width: 100%; text-align: right;
+        background: transparent; border: 0; color: var(--navy-ink); border-radius: 10px;
+        padding: .55rem .6rem; min-height: 48px; font-weight: 600;
+      }
+      .nav-item svg { width: 22px; height: 22px; flex: none; }
+      .nav-item.active { background: rgba(255,255,255,.14); }
+      .nav-item .cnt {
+        margin-inline-start: auto; background: var(--danger); color: #fff; border-radius: 999px;
+        font-size: .8rem; min-width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; padding: 0 .35rem;
+      }
+      .side-foot { padding: .8rem 1.1rem 1.1rem; border-top: 1px solid rgba(255,255,255,.14); }
+      .side-foot .btn { width: 100%; background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.25); color: #fff; }
+      .main { flex: 1; min-width: 0; }
+      .topbar {
+        display: none; align-items: center; gap: .6rem; background: var(--navy); color: #fff;
+        padding: .6rem .9rem; position: sticky; top: 0; z-index: 30;
+      }
+      .topbar .name { font-weight: 800; letter-spacing: .4px; }
+      .topbar .name b { color: #35d07f; }
+      .topbar button { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); color: #fff; border-radius: 10px; width: 44px; height: 44px; font-size: 1.15rem; }
+      .content { padding: 1.1rem; max-width: 1150px; margin: 0 auto; }
+      .scrim { display: none; }
+      @media (max-width: 860px) {
+        .topbar { display: flex; }
+        .sidebar {
+          position: fixed; inset-inline-start: 0; top: 0; z-index: 50;
+          transform: translateX(105%); transition: transform .22s ease; height: 100dvh;
+        }
+        [dir="rtl"] .sidebar { transform: translateX(-105%); }
+        .sidebar.open { transform: translateX(0) !important; box-shadow: 0 0 40px rgba(0,0,0,.35); }
+        .scrim.show { display: block; position: fixed; inset: 0; background: rgba(4,12,24,.5); z-index: 40; }
+        .content { padding: .9rem .8rem 2rem; }
+      }
+
+      /* ---------- Cards & stats ---------- */
+      .page-head { display: flex; align-items: flex-start; gap: .8rem; flex-wrap: wrap; margin-bottom: 1rem; }
+      .page-head .grow { flex: 1; min-width: 200px; }
+      .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .7rem; margin-bottom: 1.1rem; }
+      .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: .85rem .95rem; box-shadow: var(--shadow); }
+      .stat .v { font-size: 1.55rem; font-weight: 800; line-height: 1.3; }
+      .stat .l { color: var(--muted); font-size: .92rem; }
+      .stat.alert .v { color: var(--danger); }
+      .stat.good .v { color: var(--brand-dark); }
+      .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1rem; box-shadow: var(--shadow); margin-bottom: .8rem; }
+      .card .row { display: flex; gap: .8rem; align-items: flex-start; }
+      .card .grow { flex: 1; min-width: 0; }
+      .title { font-weight: 700; font-size: 1.05rem; }
+      .meta { color: var(--muted); font-size: .93rem; }
+      .actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .7rem; }
+      .badge { display: inline-block; border-radius: 999px; padding: .05rem .6rem; font-size: .85rem; font-weight: 700; vertical-align: middle; }
+      .badge.on { background: var(--brand-soft); color: var(--brand-dark); }
+      .badge.off { background: var(--surface2); color: var(--muted); }
+      .badge.bad { background: var(--danger-soft); color: var(--danger); }
+      .badge.warnb { background: var(--warn-soft); color: var(--warn); }
+      .badge.progress { background: var(--info-soft); color: var(--info); }
+      dl.kv { display: grid; grid-template-columns: auto 1fr; gap: .15rem .9rem; margin: .6rem 0 0; }
+      dl.kv dt { color: var(--muted); font-size: .93rem; }
+      dl.kv dd { margin: 0; font-weight: 600; }
+      .loading, .empty { text-align: center; color: var(--muted); padding: 1.6rem 1rem; background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+      @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } }
+      table.tbl { width: 100%; border-collapse: collapse; font-size: .95rem; }
+      table.tbl th, table.tbl td { text-align: right; padding: .5rem .55rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+      table.tbl th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+      .tbl-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+      .toolbar { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: .9rem; align-items: end; }
+      .toolbar .field { margin: 0; flex: 1; min-width: 150px; }
+      .filter-row { display: flex; gap: .45rem; flex-wrap: wrap; margin-bottom: .9rem; }
+      .chip { border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: .3rem .9rem; font-weight: 600; min-height: 40px; }
+      .chip.active { background: var(--navy2); border-color: var(--navy2); color: #fff; }
+
+      /* ---------- Overlay sheet ---------- */
+      .overlay { position: fixed; inset: 0; background: rgba(4,12,24,.55); z-index: 80; display: flex; align-items: flex-end; justify-content: center; }
+      @media (min-width: 700px) { .overlay { align-items: center; padding: 1rem; } }
+      .sheet {
+        background: var(--surface); color: var(--ink); width: 100%; max-width: 560px; max-height: 92dvh;
+        overflow-y: auto; border-radius: 18px 18px 0 0; padding: 1.1rem 1.1rem 1.4rem;
+      }
+      @media (min-width: 700px) { .sheet { border-radius: 18px; } }
+      .close-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .9rem; }
+      #toastRoot { position: fixed; bottom: 1rem; inset-inline: 0; display: flex; justify-content: center; z-index: 120; pointer-events: none; padding: 0 1rem; }
+      .toast { background: var(--navy); color: #fff; border-radius: 12px; padding: .7rem 1.1rem; font-weight: 600; box-shadow: var(--shadow); text-align: center; max-width: 520px; }
+      .note-box { background: var(--info-soft); color: var(--ink); border-radius: 12px; padding: .7rem .9rem; font-size: .95rem; margin-bottom: 1rem; }
+    </style>
+  </head>
+  <body>
+    <!-- ================= Login ================= -->
+    <div id="loginView" class="login-wrap">
+      <form class="login-card" id="loginForm" autocomplete="on">
+        <div class="login-brand">
+          <div class="name">ARJAA <b>DELIVERY</b></div>
+          <div class="role">لوحة المدير العام — كل المطاعم والمشرفين</div>
+        </div>
+        <div class="msg error" id="loginError" hidden></div>
+        <div class="field">
+          <label for="loginEmail">البريد الإلكتروني</label>
+          <input id="loginEmail" type="email" dir="ltr" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">كلمة المرور</label>
+          <input id="loginPassword" type="password" dir="ltr" autocomplete="current-password" required />
+        </div>
+        <button class="btn primary block" id="loginBtn" type="submit">تسجيل الدخول</button>
+        <p class="sub" style="margin:.9rem 0 0; text-align:center">هذه اللوحة للمدير العام فقط. لكل مطعم مشرف خاص به يدخل من لوحة المشرف.</p>
+      </form>
+    </div>
+
+    <!-- ================= App ================= -->
+    <div id="appView" class="app" hidden>
+      <div class="scrim" id="scrim"></div>
+      <aside class="sidebar" id="sidebar">
+        <div class="side-brand">
+          <div class="name">ARJAA <b>DELIVERY</b></div>
+          <div class="role">لوحة المدير العام</div>
+        </div>
+        <div class="side-user">
+          <div class="uname" id="userName">—</div>
+          <div class="urole">مدير عام — يرى كل المطاعم</div>
+        </div>
+        <nav class="side-nav" id="sideNav"></nav>
+        <div class="side-foot">
+          <button class="btn" id="logoutBtn" type="button">تسجيل الخروج</button>
+        </div>
+      </aside>
+      <div class="main">
+        <div class="topbar">
+          <button id="menuBtn" type="button" aria-label="القائمة">☰</button>
+          <span class="name">ARJAA <b>DELIVERY</b></span>
+          <span style="font-size:.9rem; opacity:.9">المدير العام</span>
+        </div>
+        <div class="content" id="contentRoot"></div>
+      </div>
+    </div>
+
+    <div id="overlayRoot"></div>
+    <div id="toastRoot"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script>
+      "use strict";
+      var SB_URL = "https://dozngeuwfpoxfjfpnhgn.supabase.co";
+      var SB_KEY = "sb_publishable_QN1lXAAclQ4uhxvnaYy4jg_6UrwuTyA";
+      var sb = null;
+      try {
+        if (window.supabase && typeof window.supabase.createClient === "function") {
+          sb = window.supabase.createClient(SB_URL, SB_KEY);
+        }
+      } catch (e) { sb = null; }
+
+      var me = null;
+      var PERMISSIONS = [
+        { key: "orders_create", label: "إنشاء طلبات" },
+        { key: "orders_assign", label: "إسناد الطلبات" },
+        { key: "orders_cancel", label: "إلغاء الطلبات" },
+        { key: "kitchens_view", label: "رؤية المطابخ" },
+        { key: "drivers_view", label: "رؤية المناديب" },
+        { key: "pricing_view", label: "رؤية الأسعار" },
+        { key: "subscriptions_view", label: "رؤية الاشتراكات" },
+        { key: "accounts_view", label: "رؤية الحسابات" },
+        { key: "orders_count_view", label: "رؤية عدد الطلبات" },
+        { key: "reports_view", label: "رؤية التقارير" },
+        { key: "map_view", label: "رؤية الخريطة" }
+      ];
+      var STATUS_LABELS = {
+        new: "جديد", assigned: "تم تعيين مندوب", accepted: "مقبول من المندوب",
+        en_route_pickup: "في الطريق للمطبخ", picked_up: "تم استلام الطلب",
+        en_route_delivery: "في الطريق إلى العميل", arrived: "وصل عند العميل",
+        delivered: "تم التسليم", failed: "تعذّر التسليم", cancelled: "ملغي"
+      };
+      var ACTIVE_STATUSES = ["new", "assigned", "accepted", "en_route_pickup", "picked_up", "en_route_delivery", "arrived"];
+      var cache = {
+        kitchens: [], drivers: [], profiles: [], driverNames: {},
+        subStatus: [], subUsage: [], supLinks: [], pricing: []
+      };
+      var currentPage = "home";
+      var orderKitchenFilter = "all";
+      var orderStatusFilter = "all";
+      var orderSearchText = "";
+
+      function $(sel, root) { return (root || document).querySelector(sel); }
+      function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+      function esc(v) {
+        return String(v === null || v === undefined ? "" : v)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function num(v) {
+        var n = Number(v || 0);
+        return n.toLocaleString("ar-SA-u-nu-latn");
+      }
+      function money(v) {
+        var n = Number(v || 0);
+        return n.toLocaleString("ar-SA-u-nu-latn", { maximumFractionDigits: 2 }) + " ريال";
+      }
+      function todayStr() {
+        var d = new Date();
+        var m = String(d.getMonth() + 1).padStart(2, "0");
+        var day = String(d.getDate()).padStart(2, "0");
+        return d.getFullYear() + "-" + m + "-" + day;
+      }
+      function fmtDate(s) {
+        if (!s) return "—";
+        var d = new Date(String(s).length <= 10 ? s + "T12:00:00" : s);
+        if (isNaN(d)) return esc(s);
+        return d.toLocaleDateString("ar-SA-u-nu-latn", { year: "numeric", month: "short", day: "numeric" });
+      }
+      function fmtTime(s) {
+        if (!s) return "—";
+        var d = new Date(s);
+        if (isNaN(d)) return "—";
+        return d.toLocaleString("ar-SA-u-nu-latn", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+      }
+      function errText(err) {
+        var m = (err && err.message) || "";
+        if (/permission denied|42501/i.test(m)) return "لا توجد صلاحية لهذه العملية في قاعدة البيانات";
+        if (/duplicate|unique/i.test(m)) return "هذه البيانات موجودة من قبل";
+        if (/invalid login|invalid credentials/i.test(m)) return "البريد أو كلمة المرور غير صحيحة";
+        return m || "حدث خطأ، حاول مرة أخرى";
+      }
+      function toast(msg) {
+        var root = $("#toastRoot");
+        root.innerHTML = '<div class="toast">' + esc(msg) + "</div>";
+        setTimeout(function () { root.innerHTML = ""; }, 3200);
+      }
+      function loadingHTML() { return '<div class="loading">جارٍ التحميل…</div>'; }
+      function emptyHTML(t) { return '<div class="empty">' + esc(t || "لا توجد بيانات") + "</div>"; }
+      function kv(k, v) { return "<dt>" + esc(k) + "</dt><dd>" + v + "</dd>"; }
+      function statusBadge(st) {
+        var cls = st === "delivered" ? "on" : st === "cancelled" || st === "failed" ? "bad" : st === "new" ? "warnb" : "progress";
+        return '<span class="badge ' + cls + '">' + esc(STATUS_LABELS[st] || st || "—") + "</span>";
+      }
+      function parseCoords(text) {
+        if (!text) return null;
+        var m = String(text).match(/(-?\d{1,3}\.\d{4,})\s*,\s*(-?\d{1,3}\.\d{4,})/);
+        if (m) {
+          var la = parseFloat(m[1]), ln = parseFloat(m[2]);
+          if (la >= -90 && la <= 90 && ln >= -180 && ln <= 180) return { lat: la, lng: ln };
+        }
+        var m2 = String(text).match(/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/);
+        if (m2) return { lat: parseFloat(m2[1]), lng: parseFloat(m2[2]) };
+        return null;
+      }
+
+      /* ---------- Overlay sheet ---------- */
+      function openSheet(html) {
+        $("#overlayRoot").innerHTML =
+          '<div class="overlay" id="overlayBg"><div class="sheet">' + html + "</div></div>";
+        $("#overlayBg").addEventListener("click", function (e) {
+          if (e.target === this) closeSheet();
+        });
+      }
+      function closeSheet() { $("#overlayRoot").innerHTML = ""; }
+      function sheetHead(title) {
+        return '<div class="close-row"><h3>' + esc(title) + "</h3>" +
+          '<button class="icon-btn" type="button" onclick="closeSheet()" aria-label="إغلاق">✕</button></div>';
+      }
+      function showSheetError(msg) {
+        var e = $("#caErr");
+        if (e) { e.textContent = msg; e.hidden = false; }
+        else toast(msg);
+      }
+
+      /* ---------- Account creation via Edge Function ---------- */
+      function createAccount(body) {
+        if (!sb || !sb.functions || typeof sb.functions.invoke !== "function") {
+          return Promise.reject({ message: "" });
+        }
+        return sb.functions.invoke("create-account", { body: body }).then(function (res) {
+          if (res.error) {
+            var ctx = res.error.context;
+            if (ctx && typeof ctx.json === "function") {
+              return ctx.json().then(function (j) {
+                throw { message: (j && (j.error || j.message)) || "" };
+              }, function () { throw { message: "" }; });
+            }
+            throw { message: res.error.message || "" };
+          }
+          if (res.data && res.data.error) throw { message: res.data.error };
+          return res.data || {};
+        });
+      }
+      function createAccountError(err) {
+        var m = (err && err.message) || "";
+        if (/already|exists|registered/i.test(m)) return "هذا البريد مسجل من قبل، جرّب بريداً آخر";
+        if (/password/i.test(m)) return "كلمة المرور غير مقبولة: اجعلها ٦ أحرف على الأقل";
+        if (/invalid.*email|email.*invalid/i.test(m)) return "البريد الإلكتروني غير صحيح";
+        if (/failed to send|network|fetch/i.test(m)) return "تعذر الاتصال بخدمة إنشاء الحسابات. تحقق من الإنترنت ثم حاول مرة أخرى.";
+        if (m) return m;
+        return "تعذر إنشاء الحساب. تأكد أن خدمة إنشاء الحسابات مفعّلة في النظام ثم حاول مرة أخرى.";
+      }
+
+      /* ---------- Auth (manager only) ---------- */
+      function showLogin(msg) {
+        $("#appView").hidden = true;
+        $("#loginView").hidden = false;
+        var e = $("#loginError");
+        if (msg) { e.textContent = msg; e.hidden = false; } else { e.hidden = true; }
+      }
+      function fetchMyProfile(userId, attempt) {
+        return sb.from("profiles").select("*").eq("id", userId).single()
+          .then(function (r) {
+            if (r.error) throw r.error;
+            if (!r.data) throw { code: "PGRST116", message: "no rows" };
+            return r.data;
+          })
+          .catch(function (err) {
+            var code = (err && err.code) || "";
+            var msg = (err && err.message) || "";
+            if (attempt < 1 && code !== "PGRST116" && code !== "42501" && !/permission denied/i.test(msg)) {
+              return new Promise(function (resolve) { setTimeout(resolve, 1200); })
+                .then(function () { return fetchMyProfile(userId, attempt + 1); });
+            }
+            throw err;
+          });
+      }
+      function loadMyProfile() {
+        if (!sb) { showLogin("تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت ثم أعد فتح الصفحة."); return Promise.resolve(null); }
+        return sb.auth.getUser().then(function (res) {
+          var user = res.data && res.data.user;
+          if (!user) { showLogin(); return null; }
+          return fetchMyProfile(user.id, 0)
+            .then(function (profile) {
+              me = profile;
+              if (me.role !== "manager") {
+                return sb.auth.signOut().then(function () {
+                  me = null;
+                  showLogin("هذه لوحة المدير العام فقط. حسابات المشرفين والمناديب والمطاعم تدخل من لوحاتها الخاصة.");
+                  return null;
+                });
+              }
+              enterApp();
+              return me;
+            })
+            .catch(function (err) {
+              var code = (err && err.code) || "";
+              var msg = (err && err.message) || "";
+              if (code === "PGRST116") {
+                showLogin("لا يوجد ملف حساب مرتبط بهذا البريد. راجع الإدارة لربط الحساب أولاً.");
+              } else if (code === "42501" || /permission denied/i.test(msg)) {
+                showLogin("خطأ في صلاحيات قاعدة البيانات (42501). راجع الإدارة لإصلاحها من لوحة Supabase.");
+              } else {
+                showLogin("تعذر تحميل بيانات الحساب. تحقق من الاتصال ثم اضغط «تسجيل الدخول» مرة أخرى.");
+              }
+              return null;
+            });
+        }).catch(function () {
+          showLogin("تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت ثم حاول مرة أخرى.");
+          return null;
+        });
+      }
+      $("#loginForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (!sb) { showLogin("تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت ثم أعد فتح الصفحة."); return; }
+        var btn = $("#loginBtn");
+        btn.disabled = true; btn.textContent = "جارٍ الدخول…";
+        $("#loginError").hidden = true;
+        sb.auth.signInWithPassword({
+          email: $("#loginEmail").value.trim(),
+          password: $("#loginPassword").value
+        }).then(function (r) {
+          btn.disabled = false; btn.textContent = "تسجيل الدخول";
+          if (r.error) { showLogin(errText(r.error)); return; }
+          loadMyProfile();
+        }).catch(function () {
+          btn.disabled = false; btn.textContent = "تسجيل الدخول";
+          showLogin("تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت ثم حاول مرة أخرى.");
+        });
+      });
+      $("#logoutBtn").addEventListener("click", function () {
+        sb.auth.signOut().then(function () { location.reload(); });
+      });
+
+      /* ---------- Navigation ---------- */
+      var PAGES = [
+        { id: "home", label: "نظرة عامة", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>' },
+        { id: "kitchens", label: "المطاعم", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg>' },
+        { id: "supervisors", label: "المشرفون والصلاحيات", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.5a3.5 3.5 0 010 6M21 20c0-2.8-1.6-4.7-4-5.3"/></svg>' },
+        { id: "orders", label: "طلبات كل المطاعم", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>' },
+        { id: "drivers", label: "المناديب", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h6l3-7h3M12 6h3l2 5"/></svg>' },
+        { id: "subs", label: "الاشتراكات", group: "المالية", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>' },
+        { id: "accounts", label: "الحسابات والفواتير", group: "المالية", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>' },
+        { id: "reports", label: "التقارير", group: "المالية", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>' },
+        { id: "pricing", label: "أسعار التوصيل", group: "إدارة", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M7 7c0-1.7 2.2-3 5-3s5 1.3 5 3-2 2.6-5 3.2C9 10.8 7 11.9 7 14c0 1.7 2.2 3 5 3s5-1.3 5-3"/></svg>' },
+        { id: "settings", label: "الإعدادات", group: "إدارة", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>' }
+      ];
+      function buildNav(alerts) {
+        var html = "";
+        var lastGroup = null;
+        PAGES.forEach(function (p) {
+          var g = p.group || "";
+          if (g !== lastGroup) {
+            if (g) html += '<div class="nav-group">' + esc(g) + "</div>";
+            lastGroup = g;
+          }
+          html += '<button class="nav-item' + (currentPage === p.id ? " active" : "") + '" type="button" data-nav="' + p.id + '">' +
+            p.icon + "<span>" + esc(p.label) + "</span>" +
+            (p.id === "subs" && alerts && alerts.expiring > 0 ? '<span class="cnt">' + num(alerts.expiring) + "</span>" : "") +
+            "</button>";
+        });
+        $("#sideNav").innerHTML = html;
+        $all("[data-nav]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            closeSidebar();
+            showPage(b.getAttribute("data-nav"));
+          });
+        });
+      }
+      function openSidebar() { $("#sidebar").classList.add("open"); $("#scrim").classList.add("show"); }
+      function closeSidebar() { $("#sidebar").classList.remove("open"); $("#scrim").classList.remove("show"); }
+      $("#menuBtn").addEventListener("click", openSidebar);
+      $("#scrim").addEventListener("click", closeSidebar);
+
+      function enterApp() {
+        $("#loginView").hidden = true;
+        $("#appView").hidden = false;
+        $("#userName").textContent = me.full_name || "—";
+        buildNav(null);
+        showPage("home");
+        subscribeOrders();
+      }
+      function showPage(id) {
+        currentPage = id;
+        buildNav(window.__navAlerts || null);
+        var root = $("#contentRoot");
+        root.innerHTML = loadingHTML();
+        window.scrollTo(0, 0);
+        var fn = {
+          home: renderHome, kitchens: renderKitchens, supervisors: renderSupervisors,
+          orders: renderOrders, drivers: renderDrivers, subs: renderSubs,
+          accounts: renderAccounts, reports: renderReports, pricing: renderPricing,
+          settings: renderSettings
+        }[id];
+        if (fn) fn(root);
+      }
+
+      /* ---------- Shared loaders ---------- */
+      function loadKitchens() {
+        if (cache.kitchens.length) return Promise.resolve(cache.kitchens);
+        return sb.from("kitchens").select("*").order("name").then(function (r) {
+          cache.kitchens = (r && r.data) || [];
+          return cache.kitchens;
+        }).catch(function () { return cache.kitchens; });
+      }
+      function loadProfiles() {
+        return sb.from("profiles").select("*").order("full_name").then(function (r) {
+          cache.profiles = (r && r.data) || [];
+          cache.driverNames = {};
+          cache.profiles.forEach(function (p) { cache.driverNames[p.id] = p; });
+          return cache.profiles;
+        }).catch(function () { return cache.profiles; });
+      }
+      function loadDrivers() {
+        return sb.from("drivers").select("*").order("driver_no").then(function (r) {
+          cache.drivers = (r && r.data) || [];
+          return cache.drivers;
+        }).catch(function () { return cache.drivers; });
+      }
+      function loadSubStatus() {
+        return sb.from("kitchen_subscription_status").select("*").order("ends_on", { ascending: false })
+          .then(function (r) { if (!r.error) cache.subStatus = r.data || []; return cache.subStatus; })
+          .catch(function () { return cache.subStatus; });
+      }
+      function loadSubUsage() {
+        return sb.from("subscription_order_usage").select("*")
+          .then(function (r) { if (!r.error) cache.subUsage = r.data || []; return cache.subUsage; })
+          .catch(function () { return cache.subUsage; });
+      }
+      function loadSupLinks() {
+        return sb.from("supervisor_kitchens").select("*").then(function (r) {
+          cache.supLinks = (r && r.data) || [];
+          return cache.supLinks;
+        }).catch(function () { return cache.supLinks; });
+      }
+      function loadPricingData() {
+        return sb.from("delivery_pricing").select("*").order("zone_name").then(function (r) {
+          cache.pricing = (r && r.data) || [];
+          return cache.pricing;
+        }).catch(function () { return cache.pricing; });
+      }
+      function loadCore() {
+        cache.kitchens = [];
+        return Promise.all([loadKitchens(), loadProfiles(), loadDrivers(), loadSubStatus(), loadSubUsage(), loadSupLinks()]);
+      }
+      function kitchenName(id) {
+        var k = cache.kitchens.filter(function (x) { return x.id === id; })[0];
+        return k ? k.name : "—";
+      }
+      function profileName(id) {
+        var p = cache.driverNames[id];
+        return p ? (p.full_name || "—") : "—";
+      }
+      function driverLabel(d) {
+        var p = cache.driverNames[d.profile_id] || {};
+        return (p.full_name || "مندوب") + " (" + (d.driver_no || "") + ")";
+      }
+      function supervisorsOfKitchen(kid) {
+        var ids = {};
+        cache.supLinks.forEach(function (l) { if (l.kitchen_id === kid) ids[l.supervisor_id] = 1; });
+        return cache.profiles.filter(function (p) { return p.role === "supervisor" && ids[p.id]; });
+      }
+      function kitchensOfSupervisor(sid) {
+        var ids = {};
+        cache.supLinks.forEach(function (l) { if (l.supervisor_id === sid) ids[l.kitchen_id] = 1; });
+        return cache.kitchens.filter(function (k) { return ids[k.id]; });
+      }
+      function liveSubForKitchen(kid) {
+        var rows = cache.subStatus.filter(function (s) { return s.kitchen_id === kid; });
+        return rows.filter(function (s) { return s.state_label === "ساري"; })[0] || rows[0] || null;
+      }
+      function usageForKitchen(kid) {
+        var rows = cache.subUsage.filter(function (u) { return u.kitchen_id === kid; });
+        if (!rows.length) return null;
+        var liveIds = {};
+        cache.subStatus.forEach(function (s) {
+          if (s.kitchen_id === kid && s.state_label === "ساري") liveIds[s.subscription_id] = 1;
+        });
+        return rows.filter(function (u) { return liveIds[u.subscription_id] || u.status === "active"; })[0] || rows[0];
+      }
+      function subBadgeHTML(kid) {
+        var s = liveSubForKitchen(kid);
+        if (!s) return '<span class="badge off">لا يوجد اشتراك</span>';
+        if (s.state_label === "ساري") {
+          var soon = Number(s.remaining_days) <= 7;
+          return '<span class="badge ' + (soon ? "warnb" : "on") + '">اشتراك ساري — باقي ' + num(s.remaining_days) + " يوم</span>";
+        }
+        return '<span class="badge bad">' + esc(s.state_label || "اشتراك منتهٍ") + "</span>";
+      }
+      function pkgUsageKv(u) {
+        if (!u) return "";
+        var unlim = u.allowed_orders === null || u.allowed_orders === undefined;
+        return kv("طلبات الباقة", unlim ? "غير محدد" : num(u.used_orders) + " من " + num(u.allowed_orders) + " (باقي " + num(u.remaining_orders) + ")");
+      }
+      var realtimeStarted = false;
+      function subscribeOrders() {
+        if (realtimeStarted || !sb || typeof sb.channel !== "function") return;
+        realtimeStarted = true;
+        try {
+          sb.channel("manager-orders-watch")
+            .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, function () {
+              if (currentPage === "home") renderHome($("#contentRoot"));
+              if (currentPage === "orders") renderOrders($("#contentRoot"), true);
+            })
+            .subscribe();
+        } catch (e) { /* realtime optional */ }
+      }
+
+      /* ================= Home: overview of ALL kitchens ================= */
+      function renderHome(root) {
+        var t = todayStr();
+        Promise.all([
+          loadCore(),
+          sb.from("orders").select("id, status, delivery_fee, kitchen_id")
+            .gte("created_at", t + "T00:00:00").lte("created_at", t + "T23:59:59").limit(5000),
+          sb.from("orders").select("driver_id, status").in("status", ACTIVE_STATUSES).limit(5000),
+          sb.from("kitchen_accounts").select("*")
+        ]).then(function (res) {
+          var today = (res[1] && res[1].data) || [];
+          var active = (res[2] && res[2].data) || [];
+          var accounts = (res[3] && res[3].data) || [];
+          var accByKitchen = {};
+          accounts.forEach(function (a) { accByKitchen[a.kitchen_id] = a; });
+
+          var cnt = function (st) { return today.filter(function (o) { return o.status === st; }).length; };
+          var deliveredToday = cnt("delivered");
+          var feesToday = today.filter(function (o) { return o.status === "delivered"; })
+            .reduce(function (a, o) { return a + Number(o.delivery_fee || 0); }, 0);
+          var activeKitchens = cache.kitchens.filter(function (k) { return k.is_active !== false; }).length;
+          var liveSubs = cache.subStatus.filter(function (s) { return s.state_label === "ساري"; });
+          var expiring = liveSubs.filter(function (s) { return Number(s.remaining_days) <= 7; });
+          window.__navAlerts = { expiring: expiring.length };
+          buildNav(window.__navAlerts);
+          var dueTotal = accounts.reduce(function (a, r) { return a + Number(r.balance_due || 0); }, 0);
+          var busyDrivers = {};
+          active.forEach(function (o) { if (o.driver_id) busyDrivers[o.driver_id] = 1; });
+          var onlineDrivers = cache.drivers.filter(function (d) {
+            var p = cache.driverNames[d.profile_id] || {};
+            return d.is_online && p.is_active !== false;
+          });
+
+          var stats = [
+            { v: num(cache.kitchens.length), l: "كل المطاعم في النظام" },
+            { v: num(activeKitchens), l: "مطاعم مفعّلة", cls: "good" },
+            { v: num(liveSubs.length), l: "اشتراكات سارية" },
+            { v: num(today.length), l: "طلبات اليوم — كل المطاعم" },
+            { v: num(cnt("new")), l: "طلبات جديدة الآن" },
+            { v: num(deliveredToday), l: "طلبات مكتملة اليوم", cls: "good" },
+            { v: num(cnt("cancelled")), l: "طلبات ملغاة اليوم", cls: cnt("cancelled") ? "alert" : "" },
+            { v: money(feesToday), l: "أجور توصيل اليوم" },
+            { v: num(onlineDrivers.length), l: "مناديب متصلون (" + num(Object.keys(busyDrivers).length) + " مشغول)" },
+            { v: money(dueTotal), l: "مبالغ مستحقة على المطاعم", cls: dueTotal > 0 ? "alert" : "" }
+          ];
+          var html = '<div class="page-head"><div class="grow"><h1>نظرة عامة — كل المطاعم</h1>' +
+            '<div class="sub">أنت المدير العام: ترى هنا جميع المطاعم والاشتراكات والحسابات. كل مشرف يرى مطعمه فقط من لوحة المشرف.</div></div>' +
+            '<button class="btn" type="button" id="homeRefresh">تحديث</button></div>';
+          if (expiring.length) {
+            html += '<div class="msg error">تنبيه: ' + num(expiring.length) + " اشتراك ينتهي خلال ٧ أيام أو أقل: " +
+              esc(expiring.map(function (s) { return kitchenName(s.kitchen_id); }).join("، ")) + "</div>";
+          }
+          html += '<div class="stats">' + stats.map(function (s) {
+            return '<div class="stat ' + (s.cls || "") + '"><div class="v">' + s.v + '</div><div class="l">' + esc(s.l) + "</div></div>";
+          }).join("") + "</div>";
+
+          html += "<h2>المطاعم — ملخص سريع</h2>";
+          if (!cache.kitchens.length) {
+            html += emptyHTML("لا توجد مطابخ بعد — أضف أول مطبخ من صفحة المطاعم");
+          } else {
+            html += cache.kitchens.map(function (k) {
+              var acc = accByKitchen[k.id];
+              var sups = supervisorsOfKitchen(k.id);
+              var kToday = today.filter(function (o) { return o.kitchen_id === k.id; });
+              var kDelivered = kToday.filter(function (o) { return o.status === "delivered"; }).length;
+              var u = usageForKitchen(k.id);
+              return '<article class="card"><div class="row"><div class="grow">' +
+                '<span class="title">' + esc(k.name) + "</span> " +
+                (k.is_active === false ? '<span class="badge off">موقوف</span>' : '<span class="badge on">مفعّل</span>') + " " +
+                subBadgeHTML(k.id) +
+                (acc && Number(acc.balance_due) > 0 ? ' <span class="badge bad">يوجد مبلغ مستحق</span>' : "") +
+                '<dl class="kv">' +
+                kv("طلبات اليوم", num(kToday.length) + " (مسلّمة: " + num(kDelivered) + ")") +
+                pkgUsageKv(u) +
+                kv("المشرف المسؤول", sups.length ? esc(sups.map(function (s) { return s.full_name; }).join("، ")) : "لا يوجد مشرف بعد") +
+                (acc ? kv("المستحق على المطعم", money(acc.balance_due)) : "") +
+                "</dl>" +
+                '<div class="actions">' +
+                '<button class="btn small" type="button" data-home-kitchen="' + k.id + '">تفاصيل المطعم</button>' +
+                '<button class="btn small" type="button" data-home-orders="' + k.id + '">طلبات المطعم</button>' +
+                "</div></div></div></article>";
+            }).join("");
+          }
+          root.innerHTML = html;
+          $("#homeRefresh").addEventListener("click", function () { renderHome(root); });
+          $all("[data-home-kitchen]").forEach(function (b) {
+            b.addEventListener("click", function () { showPage("kitchens"); });
+          });
+          $all("[data-home-orders]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              orderKitchenFilter = b.getAttribute("data-home-orders");
+              showPage("orders");
+            });
+          });
+        }).catch(function () {
+          root.innerHTML = '<div class="msg error">تعذر تحميل البيانات. تحقق من الاتصال ثم اضغط تحديث.</div>' +
+            '<button class="btn" type="button" onclick="location.reload()">إعادة المحاولة</button>';
+        });
+      }
+
+      /* ================= Kitchens (all restaurants) ================= */
+      function renderKitchens(root) {
+        Promise.all([
+          loadCore(),
+          sb.from("kitchen_order_counts").select("*"),
+          sb.from("kitchen_accounts").select("*")
+        ]).then(function (res) {
+          var counts = {};
+          ((res[1] && res[1].data) || []).forEach(function (r) { counts[r.kitchen_id] = r; });
+          var accounts = {};
+          ((res[2] && res[2].data) || []).forEach(function (r) { accounts[r.kitchen_id] = r; });
+          var html = '<div class="page-head"><div class="grow"><h1>المطاعم</h1>' +
+            '<div class="sub">كل المطاعم المسجلة في النظام. لكل مطعم مشرف خاص به وحساب دخول خاص بلوحة المطعم.</div></div>' +
+            '<button class="btn primary" type="button" id="newKitchenBtn">إضافة مطعم</button></div>';
+          if (!cache.kitchens.length) html += emptyHTML("لا توجد مطابخ بعد");
+          else html += cache.kitchens.map(function (k) {
+            var c = counts[k.id];
+            var acc = accounts[k.id];
+            var sups = supervisorsOfKitchen(k.id);
+            var u = usageForKitchen(k.id);
+            return '<article class="card"><div class="row"><div class="grow">' +
+              '<span class="title">' + esc(k.name) + "</span> " +
+              (k.is_active === false ? '<span class="badge off">موقوف</span>' : '<span class="badge on">مفعّل</span>') + " " +
+              (k.is_open === false ? '<span class="badge warnb">مغلق حالياً</span>' : "") + " " +
+              subBadgeHTML(k.id) +
+              '<dl class="kv">' +
+              kv("رقم التواصل", esc(k.phone || "—")) +
+              (c ? kv("عدد الطلبات", num(c.orders_count)) + kv("طلبات جديدة", num(c.new_count)) + kv("طلبات ملغاة", num(c.cancelled_count)) : "") +
+              pkgUsageKv(u) +
+              kv("المشرف المسؤول", sups.length ? esc(sups.map(function (s) { return s.full_name; }).join("، ")) : "لا يوجد مشرف — عيّن مشرفاً من صفحة المشرفين") +
+              (acc ? kv("الاشتراك الشهري", acc.current_monthly_price === null || acc.current_monthly_price === undefined ? "—" : money(acc.current_monthly_price)) +
+                kv("الأيام الباقية", num(acc.remaining_days)) +
+                kv("أجور التوصيل", money(acc.total_delivery_fees)) +
+                kv("المستحق", money(acc.balance_due)) : "") +
+              "</dl>" +
+              '<div class="actions">' +
+              '<button class="btn small" type="button" data-edit-kitchen="' + k.id + '">تعديل بيانات المطعم</button>' +
+              '<button class="btn small" type="button" data-kitchen-account="' + k.id + '">حساب دخول المطعم</button>' +
+              '<button class="btn small" type="button" data-kitchen-orders="' + k.id + '">طلبات المطعم</button>' +
+              "</div></div></div></article>";
+          }).join("");
+          root.innerHTML = html;
+          $("#newKitchenBtn").addEventListener("click", function () { kitchenForm(null, root); });
+          $all("[data-edit-kitchen]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              var k = cache.kitchens.filter(function (x) { return x.id === b.getAttribute("data-edit-kitchen"); })[0];
+              if (k) kitchenForm(k, root);
+            });
+          });
+          $all("[data-kitchen-account]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              var k = cache.kitchens.filter(function (x) { return x.id === b.getAttribute("data-kitchen-account"); })[0];
+              if (k) kitchenAccountForm(k);
+            });
+          });
+          $all("[data-kitchen-orders]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              orderKitchenFilter = b.getAttribute("data-kitchen-orders");
+              showPage("orders");
+            });
+          });
+        });
+      }
+      function kitchenForm(k, root) {
+        var isNew = !k;
+        k = k || { name: "", phone: "", address: "", is_active: true };
+        openSheet(sheetHead(isNew ? "إضافة مطعم" : "تعديل مطعم") +
+          '<div class="field"><label for="kfName">اسم المطعم</label><input id="kfName" type="text" value="' + esc(k.name) + '" /></div>' +
+          '<div class="field"><label for="kfPhone">رقم التواصل</label><input id="kfPhone" type="tel" dir="ltr" value="' + esc(k.phone || "") + '" /></div>' +
+          '<div class="field"><label for="kfLocation">الموقع (الصق رابط الموقع المنسوخ)</label><input id="kfLocation" type="text" dir="ltr" placeholder="الصق رابط الموقع هنا" value="' + esc(k.address || "") + '" /></div>' +
+          (isNew ? "" : '<label class="checkline"><input id="kfActive" type="checkbox"' + (k.is_active ? " checked" : "") + " /> المطعم مفعّل</label>") +
+          '<button class="btn primary block" type="button" id="kfSave">حفظ</button>');
+        $("#kfSave").addEventListener("click", function () {
+          var locVal = $("#kfLocation").value.trim() || null;
+          var coords = parseCoords(locVal);
+          var row = {
+            name: $("#kfName").value.trim(),
+            phone: $("#kfPhone").value.trim() || null,
+            address: locVal,
+            lat: coords ? coords.lat : (locVal && locVal === (k.address || "") && k.lat !== undefined ? k.lat : null),
+            lng: coords ? coords.lng : (locVal && locVal === (k.address || "") && k.lng !== undefined ? k.lng : null)
+          };
+          if (!row.name) { toast("اكتب اسم المطعم"); return; }
+          var btn = this; btn.disabled = true; btn.textContent = "جارٍ الحفظ…";
+          var q = isNew ? sb.from("kitchens").insert(row)
+            : sb.from("kitchens").update(Object.assign(row, { is_active: $("#kfActive").checked })).eq("id", k.id);
+          q.then(function (r) {
+            if (r.error) { toast(errText(r.error)); btn.disabled = false; btn.textContent = "حفظ"; return; }
+            closeSheet(); toast("تم الحفظ"); cache.kitchens = []; renderKitchens(root);
+          });
+        });
+      }
+      function kitchenAccountForm(k) {
+        openSheet(sheetHead("حساب دخول للمطعم") +
+          '<div class="msg error" id="caErr" hidden></div>' +
+          '<p class="sub" style="margin-top:0">بهذا الحساب يدخل مسؤول المطعم إلى لوحة المطعم الخاصة به فقط.</p>' +
+          '<div class="field"><label>المطعم</label><input type="text" value="' + esc(k.name) + '" disabled /></div>' +
+          '<div class="field"><label for="kaName">اسم مسؤول الحساب</label><input id="kaName" type="text" value="' + esc(k.name) + '" /></div>' +
+          '<div class="field"><label for="kaEmail">البريد الإلكتروني</label><input id="kaEmail" type="email" dir="ltr" autocomplete="off" /></div>' +
+          '<div class="field"><label for="kaPassword">كلمة المرور (تعطيها لمسؤول المطعم)</label><input id="kaPassword" type="text" dir="ltr" autocomplete="off" /></div>' +
+          '<div class="field"><label for="kaPhone">الجوال</label><input id="kaPhone" type="tel" dir="ltr" value="' + esc(k.phone || "") + '" /></div>' +
+          '<button class="btn primary block" type="button" id="kaSave">إنشاء الحساب</button>');
+        $("#kaSave").addEventListener("click", function () {
+          var body = {
+            email: $("#kaEmail").value.trim(),
+            password: $("#kaPassword").value,
+            full_name: $("#kaName").value.trim(),
+            phone: $("#kaPhone").value.trim() || null,
+            role: "kitchen",
+            kitchen_id: k.id
+          };
+          if (!body.full_name || !body.email || !body.password) { showSheetError("أكمل الاسم والبريد وكلمة المرور"); return; }
+          if (body.password.length < 6) { showSheetError("كلمة المرور ٦ أحرف على الأقل"); return; }
+          var btn = this; btn.disabled = true; btn.textContent = "جارٍ الإنشاء…";
+          createAccount(body).then(function () {
+            closeSheet(); toast("تم إنشاء حساب دخول المطعم");
+          }).catch(function (err) {
+            btn.disabled = false; btn.textContent = "إنشاء الحساب";
+            showSheetError(createAccountError(err));
+          });
+        });
+      }
+
+      /* ================= Supervisors & permissions (manager) ================= */
+      function renderSupervisors(root) {
+        Promise.all([loadCore(), sb.from("supervisor_accounts").select("*")]).then(function (res) {
+          var accBySup = {};
+          ((res[1] && res[1].data) || []).forEach(function (r) { accBySup[r.supervisor_id] = r; });
+          var sups = cache.profiles.filter(function (p) { return p.role === "supervisor"; });
+          var html = '<div class="page-head"><div class="grow"><h1>المشرفون والصلاحيات</h1>' +
+            '<div class="sub">كل مشرف مسؤول عن مطعمه فقط، ولا يرى بيانات أي مطعم آخر. أنت وحدك من يراهم جميعاً ويضبط صلاحياتهم.</div></div>' +
+            '<button class="btn primary" type="button" id="newSupervisorBtn">إضافة مشرف</button></div>';
+          if (!sups.length) html += emptyHTML("لا يوجد مشرفون بعد — أضف مشرفاً واربطه بمطعمه");
+          else html += sups.map(function (s) {
+            var mine = kitchensOfSupervisor(s.id);
+            var acc = accBySup[s.id];
+            return '<article class="card"><div class="row"><div class="grow">' +
+              '<span class="title">' + esc(s.full_name) + "</span> " +
+              (s.is_active === false ? '<span class="badge off">موقوف</span>' : '<span class="badge on">مفعّل</span>') +
+              '<div class="meta">' + esc(s.phone || "") + "</div>" +
+              '<dl class="kv">' +
+              kv("المطاعم المسؤول عنها", mine.length ? esc(mine.map(function (k) { return k.name; }).join("، ")) : "لا يوجد مطعم مرتبط بعد") +
+              (acc ? kv("توصيلات مسلّمة", num(acc.delivered_count)) + kv("أجور التوصيل", money(acc.total_delivery_fees)) + kv("إسنادات قام بها", num(acc.assignments_made)) + kv("إلغاءات قام بها", num(acc.cancellations_made)) : "") +
+              "</dl>" +
+              '<label class="checkline"><input type="checkbox" data-sup-active="' + s.id + '"' + (s.is_active !== false ? " checked" : "") + " /> الحساب مفعّل</label>" +
+              '<div class="meta" style="margin-top:.3rem">المطابخ المسؤول عنها:</div>' +
+              (cache.kitchens.length ? cache.kitchens.map(function (k) {
+                var linked = mine.some(function (m) { return m.id === k.id; });
+                return '<label class="checkline"><input type="checkbox" data-sup-kitchen="' + s.id + ":" + k.id + '"' + (linked ? " checked" : "") + " /> " + esc(k.name) + "</label>";
+              }).join("") : '<div class="meta">لا توجد مطابخ بعد</div>') +
+              '<div class="actions"><button class="btn small primary" type="button" data-sup-perms="' + s.id + '" data-sup-name="' + esc(s.full_name || "") + '">الصلاحيات وطلبات الباقة</button></div>' +
+              "</div></div></article>";
+          }).join("");
+          root.innerHTML = html;
+          $("#newSupervisorBtn").addEventListener("click", function () { newSupervisorForm(root); });
+          $all("[data-sup-perms]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              openSupervisorPermissions(b.getAttribute("data-sup-perms"), b.getAttribute("data-sup-name"), root);
+            });
+          });
+          $all("[data-sup-active]").forEach(function (c) {
+            c.addEventListener("change", function () {
+              sb.from("profiles").update({ is_active: c.checked })
+                .eq("id", c.getAttribute("data-sup-active")).then(function (r) {
+                  if (r.error) { toast(errText(r.error)); c.checked = !c.checked; return; }
+                  toast("تم الحفظ");
+                });
+            });
+          });
+          $all("[data-sup-kitchen]").forEach(function (c) {
+            c.addEventListener("change", function () {
+              var parts = c.getAttribute("data-sup-kitchen").split(":");
+              var q = c.checked
+                ? sb.from("supervisor_kitchens").insert({ supervisor_id: parts[0], kitchen_id: parts[1] })
+                : sb.from("supervisor_kitchens").delete().eq("supervisor_id", parts[0]).eq("kitchen_id", parts[1]);
+              q.then(function (r) {
+                if (r.error) { toast(errText(r.error)); c.checked = !c.checked; return; }
+                toast("تم الحفظ"); loadSupLinks();
+              });
+            });
+          });
+        });
+      }
+      function newSupervisorForm(root) {
+        loadKitchens().then(function () {
+          openSheet(sheetHead("إضافة مشرف") +
+            '<div class="msg error" id="caErr" hidden></div>' +
+            '<div class="field"><label for="nsName">اسم المشرف</label><input id="nsName" type="text" /></div>' +
+            '<div class="field"><label for="nsEmail">البريد الإلكتروني</label><input id="nsEmail" type="email" dir="ltr" autocomplete="off" /></div>' +
+            '<div class="field"><label for="nsPassword">كلمة المرور (تعطيها للمشرف)</label><input id="nsPassword" type="text" dir="ltr" autocomplete="off" /></div>' +
+            '<div class="field"><label for="nsPhone">الجوال</label><input id="nsPhone" type="tel" dir="ltr" /></div>' +
+            '<div class="field"><label>المطاعم المسؤول عنها</label>' +
+            (cache.kitchens.length
+              ? cache.kitchens.map(function (k) {
+                  return '<label class="checkline"><input type="checkbox" class="ns-kitchen" value="' + k.id + '" /> ' + esc(k.name) + "</label>";
+                }).join("")
+              : '<div class="meta">لا توجد مطابخ بعد — أضف مطعماً أولاً من صفحة المطاعم</div>') +
+            "</div>" +
+            '<button class="btn primary block" type="button" id="nsSave">إنشاء حساب المشرف</button>');
+          $("#nsSave").addEventListener("click", function () {
+            var ids = $all(".ns-kitchen").filter(function (c) { return c.checked; })
+              .map(function (c) { return c.value; });
+            var body = {
+              email: $("#nsEmail").value.trim(),
+              password: $("#nsPassword").value,
+              full_name: $("#nsName").value.trim(),
+              phone: $("#nsPhone").value.trim() || null,
+              role: "supervisor",
+              kitchen_ids: ids
+            };
+            if (!body.full_name || !body.email || !body.password) { showSheetError("أكمل الاسم والبريد وكلمة المرور"); return; }
+            if (body.password.length < 6) { showSheetError("كلمة المرور ٦ أحرف على الأقل"); return; }
+            var btn = this; btn.disabled = true; btn.textContent = "جارٍ الإنشاء…";
+            createAccount(body).then(function () {
+              closeSheet(); toast("تم إنشاء حساب المشرف"); cache.profiles = []; renderSupervisors(root);
+            }).catch(function (err) {
+              btn.disabled = false; btn.textContent = "إنشاء حساب المشرف";
+              showSheetError(createAccountError(err));
+            });
+          });
+        });
+      }
+      function openSupervisorPermissions(supId, supName, root) {
+        openSheet(sheetHead("صلاحيات المشرف") + loadingHTML());
+        Promise.all([
+          sb.from("supervisor_permissions").select("permission, allowed").eq("supervisor_id", supId),
+          loadSupLinks(), loadKitchens(), loadSubStatus(), loadSubUsage()
+        ]).then(function (res) {
+          var r = res[0];
+          if (r.error) {
+            openSheet(sheetHead("صلاحيات المشرف") +
+              '<div class="msg error">تعذر تحميل الصلاحيات، حاول مرة أخرى</div>' +
+              '<button class="btn block" type="button" onclick="closeSheet()">إغلاق</button>');
+            return;
+          }
+          var hisKitchens = kitchensOfSupervisor(supId);
+          var map = {};
+          (r.data || []).forEach(function (row) { map[row.permission] = row.allowed !== false; });
+          openSheet(sheetHead("صلاحيات: " + (supName || "المشرف")) +
+            '<div class="msg error" id="permErr" hidden></div>' +
+            '<p class="sub" style="margin-top:0">هذه الصلاحيات تخص هذا المشرف داخل ' +
+            (hisKitchens.length ? "مطعمه فقط: <strong>" + esc(hisKitchens.map(function (k) { return k.name; }).join("، ")) + "</strong>" : "المطاعم المسندة إليه فقط") +
+            ". فعّل أو أوقف كل صلاحية ثم اضغط حفظ، وتظهر النتيجة عند دخول المشرف من جديد.</p>" +
+            PERMISSIONS.map(function (p) {
+              return '<label class="checkline"><input type="checkbox" class="perm-check" value="' + p.key + '"' +
+                (map[p.key] !== false ? " checked" : "") + " /> " + esc(p.label) + "</label>";
+            }).join("") +
+            '<button class="btn primary block" type="button" id="permSave" style="margin-top:.7rem">حفظ الصلاحيات</button>' +
+            '<h3 style="margin:1.3rem 0 .3rem">طلبات الباقة</h3>' +
+            '<p class="sub" style="margin-top:0">المشرف يضيف الطلبات بنفسه، وأنت مسؤول فقط عن عدد طلبات باقة مطعمه: عدّل العدد الكلي أو أضف طلبات فوق الباقة الحالية.</p>' +
+            '<div class="msg error" id="permPkgErr" hidden></div>' +
+            '<div id="permPkgList"></div>');
+          $("#permSave").addEventListener("click", function () {
+            var rows = $all(".perm-check").map(function (c) {
+              return { supervisor_id: supId, permission: c.value, allowed: c.checked };
+            });
+            var btn = this; btn.disabled = true; btn.textContent = "جارٍ الحفظ…";
+            sb.from("supervisor_permissions")
+              .upsert(rows, { onConflict: "supervisor_id,permission" })
+              .then(function (res2) {
+                if (res2.error) {
+                  var e = $("#permErr");
+                  if (e) { e.textContent = "تعذر حفظ الصلاحيات، حاول مرة أخرى"; e.hidden = false; }
+                  btn.disabled = false; btn.textContent = "حفظ الصلاحيات";
+                  return;
+                }
+                closeSheet(); toast("تم حفظ الصلاحيات");
+                if (root) renderSupervisors(root);
+              });
+          });
+          var listEl = $("#permPkgList");
+          if (!hisKitchens.length) {
+            listEl.innerHTML = emptyHTML("هذا المشرف غير مرتبط بأي مطعم بعد");
+            return;
+          }
+          listEl.innerHTML = hisKitchens.map(function (k) {
+            var u = usageForKitchen(k.id);
+            if (!u || !u.subscription_id) {
+              return '<div class="card"><div class="title">' + esc(k.name) + '</div><div class="meta" style="margin-top:.3rem">لا توجد باقة نشطة — أضف اشتراكاً من صفحة الاشتراكات</div></div>';
+            }
+            var subId = u.subscription_id;
+            var unlim = u.allowed_orders === null || u.allowed_orders === undefined;
+            return '<div class="card"><div class="title">' + esc(k.name) + "</div>" +
+              '<dl class="kv">' +
+              kv("طلبات الباقة — المسموح", unlim ? "غير محدد" : num(u.allowed_orders)) +
+              kv("طلبات الباقة — المستخدم", num(u.used_orders)) +
+              kv("طلبات الباقة — المتبقي", unlim ? "غير محدد" : num(u.remaining_orders)) +
+              "</dl>" +
+              '<div class="field" style="margin-top:.7rem"><label for="pkgAllowed-' + subId + '">عدد طلبات الباقة</label>' +
+              '<input id="pkgAllowed-' + subId + '" type="number" min="0" step="1" dir="ltr" inputmode="numeric" value="' + (unlim ? "" : esc(u.allowed_orders)) + '" placeholder="فارغ = غير محدد" /></div>' +
+              '<button class="btn primary block" type="button" data-pkg-save="' + subId + '">حفظ عدد الطلبات</button>' +
+              '<div class="field" style="margin-top:.8rem"><label for="pkgAdd-' + subId + '">إضافة طلبات فوق الباقة</label>' +
+              '<input id="pkgAdd-' + subId + '" type="number" min="1" step="1" dir="ltr" inputmode="numeric" placeholder="مثال: 100" /></div>' +
+              '<button class="btn block" type="button" data-pkg-addbtn="' + subId + '">إضافة</button>' +
+              "</div>";
+          }).join("");
+          function pkgErr(msg) {
+            var e = $("#permPkgErr");
+            if (e) { e.textContent = msg; e.hidden = false; }
+          }
+          $all("[data-pkg-save]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              var subId = b.getAttribute("data-pkg-save");
+              var raw = $("#pkgAllowed-" + subId).value.trim();
+              var val = raw === "" ? null : Number(raw);
+              if (raw !== "" && (!isFinite(val) || val < 0)) { pkgErr("اكتب عدداً صحيحاً أو اتركه فارغاً"); return; }
+              b.disabled = true; b.textContent = "جارٍ الحفظ…";
+              sb.from("subscriptions").update({ allowed_orders: val }).eq("id", subId).then(function (r2) {
+                b.disabled = false; b.textContent = "حفظ عدد الطلبات";
+                if (r2.error) { pkgErr(errText(r2.error)); return; }
+                toast("تم حفظ عدد طلبات الباقة");
+                loadSubUsage().then(function () { openSupervisorPermissions(supId, supName, root); });
+              });
+            });
+          });
+          $all("[data-pkg-addbtn]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              var subId = b.getAttribute("data-pkg-addbtn");
+              var n = Number($("#pkgAdd-" + subId).value || 0);
+              if (!n || n < 1) { pkgErr("اكتب عدد الطلبات المراد إضافتها"); return; }
+              b.disabled = true; b.textContent = "جارٍ الإضافة…";
+              sb.rpc("add_subscription_orders", { p_subscription_id: subId, p_added_orders: n }).then(function (r2) {
+                b.disabled = false; b.textContent = "إضافة";
+                if (r2.error) { pkgErr(errText(r2.error)); return; }
+                toast("تمت إضافة الطلبات إلى الباقة");
+                loadSubUsage().then(function () { openSupervisorPermissions(supId, supName, root); });
+              });
+            });
+          });
+        });
+      }
+
+      /* ================= Subscriptions (all kitchens) ================= */
+      function renderSubs(root) {
+        Promise.all([loadCore(),
+          sb.from("subscriptions").select("*").order("ends_on", { ascending: false })
+        ]).then(function (res) {
+          var subs = (res[1] && res[1].data) || [];
+          var html = '<div class="page-head"><div class="grow"><h1>الاشتراكات</h1>' +
+            '<div class="sub">اشتراكات كل المطاعم: السعر الشهري، المدة، وعدد طلبات الباقة.</div></div>' +
+            '<button class="btn primary" type="button" id="newSubBtn">إضافة اشتراك</button></div>';
+          if (!subs.length) html += emptyHTML("لا توجد اشتراكات بعد");
+          else html += subs.map(function (s) {
+            var st = cache.subStatus.filter(function (x) { return x.subscription_id === s.id; })[0];
+            var u = cache.subUsage.filter(function (x) { return x.subscription_id === s.id; })[0];
+            var live = st && st.state_label === "ساري";
+            return '<article class="card"><div class="row"><div class="grow">' +
+              '<span class="title">' + esc(kitchenName(s.kitchen_id)) + "</span> " +
+              (live ? '<span class="badge on">ساري</span>' : '<span class="badge bad">' + esc((st && st.state_label) || "منتهٍ") + "</span>") +
+              '<dl class="kv">' +
+              kv("السعر الشهري", money(s.monthly_price)) +
+              kv("يبدأ من", fmtDate(s.starts_on)) +
+              kv("ينتهي في", fmtDate(s.ends_on)) +
+              (st ? kv("الأيام الباقية", num(st.remaining_days)) + kv("قيمة الباقي", money(st.remaining_value)) : "") +
+              (u ? kv("طلبات الباقة", (u.allowed_orders === null || u.allowed_orders === undefined) ? "غير محدد" : num(u.used_orders) + " من " + num(u.allowed_orders) + " (باقي " + num(u.remaining_orders) + ")") : "") +
+              (s.notes ? kv("ملاحظات", esc(s.notes)) : "") +
+              "</dl>" +
+              '<div class="actions">' +
+              '<button class="btn small" type="button" data-sub-add="' + s.id + '">إضافة طلبات للباقة</button>' +
+              '<button class="btn small" type="button" data-sub-set="' + s.id + '" data-sub-allowed="' + (s.allowed_orders === null || s.allowed_orders === undefined ? "" : esc(s.allowed_orders)) + '">تعديل عدد الطلبات</button>' +
+              "</div></div></div></article>";
+          }).join("");
+          root.innerHTML = html;
+          $("#newSubBtn").addEventListener("click", function () { subscriptionForm(root); });
+          $all("[data-sub-add]").forEach(function (b) {
+            b.addEventListener("click", function () { addOrdersSheet(b.getAttribute("data-sub-add"), root); });
+          });
+          $all("[data-sub-set]").forEach(function (b) {
+            b.addEventListener("click", function () { setAllowedSheet(b.getAttribute("data-sub-set"), b.getAttribute("data-sub-allowed"), root); });
+          });
+        });
+      }
+      function plusDaysStr(str, days) {
+        var d = new Date((str || todayStr()) + "T12:00:00");
+        d.setDate(d.getDate() + days);
+        var m = String(d.getMonth() + 1).padStart(2, "0");
+        var day = String(d.getDate()).padStart(2, "0");
+        return d.getFullYear() + "-" + m + "-" + day;
+      }
+      function subscriptionForm(root) {
+        loadKitchens().then(function () {
+          var start = todayStr();
+          openSheet(sheetHead("إضافة اشتراك") +
+            '<div class="field"><label for="sfKitchen">المطعم</label><select id="sfKitchen">' +
+            cache.kitchens.map(function (k) { return '<option value="' + k.id + '">' + esc(k.name) + "</option>"; }).join("") + "</select></div>" +
+            '<div class="field"><label for="sfPrice">السعر الشهري (ريال)</label><input id="sfPrice" type="number" step="any" min="0" dir="ltr" /></div>' +
+            '<div class="field"><label for="sfAllowed">عدد الطلبات المسموحة (اختياري)</label><input id="sfAllowed" type="number" min="0" step="1" dir="ltr" placeholder="فارغ = غير محدد" /></div>' +
+            '<div class="field"><label for="sfStart">يبدأ من</label><input id="sfStart" type="date" dir="ltr" value="' + start + '" /></div>' +
+            '<div class="field"><label for="sfEnd">ينتهي في</label><input id="sfEnd" type="date" dir="ltr" value="' + plusDaysStr(start, 30) + '" /></div>' +
+            '<div class="field"><label for="sfNotes">ملاحظات</label><input id="sfNotes" type="text" /></div>' +
+            '<button class="btn primary block" type="button" id="sfSave">حفظ الاشتراك</button>');
+          $("#sfStart").addEventListener("change", function () { $("#sfEnd").value = plusDaysStr(this.value, 30); });
+          $("#sfSave").addEventListener("click", function () {
+            var allowedRaw = $("#sfAllowed").value.trim();
+            var row = {
+              kitchen_id: $("#sfKitchen").value,
+              monthly_price: Number($("#sfPrice").value || 0),
+              allowed_orders: allowedRaw === "" ? null : Number(allowedRaw),
+              starts_on: $("#sfStart").value,
+              ends_on: $("#sfEnd").value,
+              notes: $("#sfNotes").value.trim() || null
+            };
+            if (!row.kitchen_id || !row.starts_on || !row.ends_on) { toast("أكمل بيانات الاشتراك"); return; }
+            var btn = this; btn.disabled = true; btn.textContent = "جارٍ الحفظ…";
+            sb.from("subscriptions").insert(row).then(function (r) {
+              if (r.error) { toast(errText(r.error)); btn.disabled = false; btn.textContent = "حفظ الاشتراك"; return; }
+              closeSheet(); toast("تم حفظ الاشتراك");
+              cache.subStatus = []; cache.subUsage = []; renderSubs(root);
+            });
+          });
+        });
+      }
+      function addOrdersSheet(subId, root) {
+        openSheet(sheetHead("إضافة طلبات للباقة") +
+          '<div class="msg error" id="caErr" hidden></div>' +
+          '<div class="field"><label for="aoCount">عدد الطلبات المضافة</label><input id="aoCount" type="number" min="1" step="1" dir="ltr" inputmode="numeric" placeholder="مثال: 100" /></div>' +
+          '<button class="btn primary block" type="button" id="aoSave">إضافة</button>');
+        $("#aoSave").addEventListener("click", function () {
+          var n = Number($("#aoCount").value || 0);
+          if (!n || n < 1) { showSheetError("اكتب عدد الطلبات المراد إضافتها"); return; }
+          var btn = this; btn.disabled = true; btn.textContent = "جارٍ الإضافة…";
+          sb.rpc("add_subscription_orders", { p_subscription_id: subId, p_added_orders: n }).then(function (r) {
+            if (r.error) { showSheetError(errText(r.error)); btn.disabled = false; btn.textContent = "إضافة"; return; }
+            closeSheet(); toast("تمت إضافة الطلبات إلى الباقة");
+            cache.subUsage = []; renderSubs(root);
+          });
+        });
+      }
+      function setAllowedSheet(subId, current, root) {
+        openSheet(sheetHead("تعديل عدد طلبات الباقة") +
+          '<div class="msg error" id="caErr" hidden></div>' +
+          '<div class="field"><label for="saCount">العدد الكلي المسموح للباقة</label><input id="saCount" type="number" min="0" step="1" dir="ltr" inputmode="numeric" value="' + esc(current || "") + '" placeholder="فارغ = غير محدد" /></div>' +
+          '<button class="btn primary block" type="button" id="saSave">حفظ</button>');
+        $("#saSave").addEventListener("click", function () {
+          var raw = $("#saCount").value.trim();
+          var val = raw === "" ? null : Number(raw);
+          if (raw !== "" && (!isFinite(val) || val < 0)) { showSheetError("اكتب عدداً صحيحاً أو اتركه فارغاً"); return; }
+          var btn = this; btn.disabled = true; btn.textContent = "جارٍ الحفظ…";
+          sb.from("subscriptions").update({ allowed_orders: val }).eq("id", subId).then(function (r) {
+            if (r.error) { showSheetError(errText(r.error)); btn.disabled = false; btn.textContent = "حفظ"; return; }
+            closeSheet(); toast("تم حفظ عدد طلبات الباقة");
+            cache.subUsage = []; renderSubs(root);
+          });
+        });
+      }
+
+      /* ================= Orders across ALL kitchens ================= */
+      function renderOrders(root, keepScroll) {
+        var scrollY = keepScroll ? window.scrollY : 0;
+        Promise.all([loadCore()]).then(function () {
+          var q = sb.from("orders").select("*, kitchens(name)")
+            .order("created_at", { ascending: false }).limit(300);
+          if (orderKitchenFilter !== "all") q = q.eq("kitchen_id", orderKitchenFilter);
+          if (orderStatusFilter !== "all") q = q.eq("status", orderStatusFilter);
+          return q.then(function (r) {
+            var orders = (r && r.data) || [];
+            if (orderSearchText) {
+              var s = orderSearchText.trim();
+              orders = orders.filter(function (o) {
+                return [o.order_no, o.customer_name, o.customer_phone,
+                  o.kitchens ? o.kitchens.name : kitchenName(o.kitchen_id)].join(" ").indexOf(s) >= 0;
+              });
+            }
+            var html = '<div class="page-head"><div class="grow"><h1>طلبات كل المطاعم</h1>' +
+              '<div class="sub">أحدث ٣٠٠ طلب في النظام كله. اختر مطعماً لعرض طلباته فقط.</div></div>' +
+              '<button class="btn" type="button" id="ordersRefresh">تحديث</button></div>' +
+              '<div class="toolbar">' +
+              '<div class="field"><label for="ordKitchen">المطعم</label><select id="ordKitchen">' +
+              '<option value="all">كل المطاعم</option>' +
+              cache.kitchens.map(function (k) {
+                return '<option value="' + k.id + '"' + (orderKitchenFilter === k.id ? " selected" : "") + ">" + esc(k.name) + "</option>";
+              }).join("") + "</select></div>" +
+              '<div class="field"><label for="ordSearch">بحث برقم الطلب أو العميل أو الجوال</label>' +
+              '<input id="ordSearch" type="search" value="' + esc(orderSearchText) + '" placeholder="ابحث هنا" /></div>' +
+              "</div>" +
+              '<div class="filter-row">' +
+              '<button class="chip' + (orderStatusFilter === "all" ? " active" : "") + '" type="button" data-ostatus="all">الكل</button>' +
+              Object.keys(STATUS_LABELS).map(function (st) {
+                return '<button class="chip' + (orderStatusFilter === st ? " active" : "") + '" type="button" data-ostatus="' + st + '">' + esc(STATUS_LABELS[st]) + "</button>";
+              }).join("") + "</div>";
+            if (!orders.length) html += emptyHTML("لا توجد طلبات مطابقة");
+            else html += orders.map(function (o) {
+              return '<article class="card"><div class="row"><div class="grow">' +
+                '<span class="title">طلب ' + esc(o.order_no || "") + "</span> " + statusBadge(o.status) +
+                '<div class="meta">' + esc(o.kitchens ? o.kitchens.name : kitchenName(o.kitchen_id)) + " · " + esc(o.customer_name || "") + "</div>" +
+                '<div class="meta">' + esc(o.zone_name || "") + " · أجرة التوصيل: " + money(o.delivery_fee) + " · " + fmtTime(o.created_at) + "</div>" +
+                (o.driver_id ? '<div class="meta">المندوب: ' + esc(driverNameOf(o.driver_id)) + "</div>" : "") +
+                '<div class="actions"><button class="btn small" type="button" data-view-order="' + o.id + '">عرض وإدارة</button></div>' +
+                "</div></div></article>";
+            }).join("");
+            root.innerHTML = html;
+            if (keepScroll) window.scrollTo(0, scrollY);
+            $("#ordersRefresh").addEventListener("click", function () { renderOrders(root); });
+            $("#ordKitchen").addEventListener("change", function () {
+              orderKitchenFilter = this.value; renderOrders(root);
+            });
+            var searchTimer = null;
+            $("#ordSearch").addEventListener("input", function () {
+              var v = this.value;
+              clearTimeout(searchTimer);
+              searchTimer = setTimeout(function () { orderSearchText = v; renderOrders(root, true); }, 450);
+            });
+            $all("[data-ostatus]").forEach(function (b) {
+              b.addEventListener("click", function () {
+                orderStatusFilter = b.getAttribute("data-ostatus"); renderOrders(root);
+              });
+            });
+            $all("[data-view-order]").forEach(function (b) {
+              b.addEventListener("click", function () { openOrderDetail(b.getAttribute("data-view-order"), root); });
+            });
+          });
+        });
+      }
+      function driverNameOf(driverId) {
+        var d = cache.drivers.filter(function (x) { return x.id === driverId; })[0];
+        return d ? driverLabel(d) : "—";
+      }
+      function openOrderDetail(id, root) {
+        openSheet(sheetHead("تفاصيل الطلب") + loadingHTML());
+        Promise.all([
+          sb.from("orders").select("*, kitchens(name)").eq("id", id).single(),
+          loadDrivers(), loadProfiles()
+        ]).then(function (res) {
+          var o = res[0] && res[0].data;
+          if (!o) { openSheet(sheetHead("تفاصيل الطلب") + emptyHTML("تعذر تحميل الطلب")); return; }
+          var isActive = ACTIVE_STATUSES.indexOf(o.status) >= 0;
+          var online = cache.drivers.filter(function (d) {
+            var p = cache.driverNames[d.profile_id] || {};
+            return d.is_online && p.is_active !== false;
+          });
+          openSheet(sheetHead("طلب " + (o.order_no || "")) +
+            '<div style="margin-bottom:.5rem">' + statusBadge(o.status) + "</div>" +
+            '<dl class="kv">' +
+            kv("المطعم", esc(o.kitchens ? o.kitchens.name : kitchenName(o.kitchen_id))) +
+            (o.restaurant_order_no ? kv("رقم طلب المطعم", esc(o.restaurant_order_no)) : "") +
+            kv("العميل", esc(o.customer_name || "—")) +
+            kv("جوال العميل", esc(o.customer_phone || "—")) +
+            kv("عنوان الاستلام", esc(o.pickup_address || "—")) +
+            kv("عنوان التسليم", esc(o.delivery_address || "—")) +
+            kv("المنطقة", esc(o.zone_name || "—")) +
+            kv("أجرة التوصيل", money(o.delivery_fee)) +
+            kv("عدد الوجبات", num(o.meals_count || 1)) +
+            (o.details ? kv("تفاصيل الطلب", esc(o.details)) : "") +
+            (o.notes ? kv("ملاحظات", esc(o.notes)) : "") +
+            kv("المندوب", o.driver_id ? esc(driverNameOf(o.driver_id)) : "غير مسند بعد") +
+            kv("وقت الإنشاء", fmtTime(o.created_at)) +
+            "</dl>" +
+            (isActive ?
+              '<h3 style="margin:1.1rem 0 .4rem">إسناد لمندوب</h3>' +
+              (online.length
+                ? '<div class="field"><select id="odDriver">' + online.map(function (d) {
+                    return '<option value="' + d.id + '"' + (o.driver_id === d.id ? " selected" : "") + ">" + esc(driverLabel(d)) + "</option>";
+                  }).join("") + "</select></div>" +
+                  '<button class="btn primary block" type="button" id="odAssign">إسناد الطلب</button>'
+                : '<div class="empty">لا يوجد مناديب متصلون الآن</div>') +
+              '<h3 style="margin:1.1rem 0 .4rem">إلغاء الطلب</h3>' +
+              '<div class="field"><input id="odReason" type="text" placeholder="سبب الإلغاء (اختياري)" /></div>' +
+              '<button class="btn danger block" type="button" id="odCancel">إلغاء الطلب</button>'
+              : "") +
+            '<button class="btn block" type="button" onclick="closeSheet()" style="margin-top:.8rem">إغلاق</button>');
+          var ab = $("#odAssign");
+          if (ab) ab.addEventListener("click", function () {
+            ab.disabled = true; ab.textContent = "جارٍ الإسناد…";
+            sb.rpc("assign_order", { p_order_id: o.id, p_driver_id: $("#odDriver").value }).then(function (r) {
+              if (r.error) { toast(errText(r.error)); ab.disabled = false; ab.textContent = "إسناد الطلب"; return; }
+              toast("تم إسناد الطلب"); closeSheet(); renderOrders(root);
+            });
+          });
+          var cb = $("#odCancel");
+          if (cb) cb.addEventListener("click", function () {
+            cb.disabled = true; cb.textContent = "جارٍ الإلغاء…";
+            sb.rpc("cancel_order", { p_order_id: o.id, p_reason: $("#odReason").value.trim() || null }).then(function (r) {
+              if (r.error) { toast(errText(r.error)); cb.disabled = false; cb.textContent = "إلغاء الطلب"; return; }
+              toast("تم إلغاء الطلب"); closeSheet(); renderOrders(root);
+            });
+          });
+        });
+      }
+
+      /* ================= Drivers overview ================= */
+      function renderDrivers(root) {
+        Promise.all([
+          loadCore(),
+          sb.from("orders").select("driver_id, status").in("status", ACTIVE_STATUSES).limit(5000),
+          sb.from("orders").select("driver_id, status").eq("status", "delivered").limit(5000)
+        ]).then(function (res) {
+          var activeCounts = {}, deliveredCounts = {};
+          ((res[1] && res[1].data) || []).forEach(function (o) {
+            if (o.driver_id) activeCounts[o.driver_id] = (activeCounts[o.driver_id] || 0) + 1;
+          });
+          ((res[2] && res[2].data) || []).forEach(function (o) {
+            if (o.driver_id) deliveredCounts[o.driver_id] = (deliveredCounts[o.driver_id] || 0) + 1;
+          });
+          var salaryTotal = cache.drivers.reduce(function (a, d) { return a + Number(d.monthly_salary || 0); }, 0);
+          var online = cache.drivers.filter(function (d) { return d.is_online; });
+          var html = '<div class="page-head"><div class="grow"><h1>المناديب</h1>' +
+            '<div class="sub">كل مناديب النظام. مستحقات المناديب هي الرواتب الشهرية فقط.</div></div>' +
+            '<button class="btn primary" type="button" id="newDriverBtn">إضافة مندوب</button></div>' +
+            '<div class="stats">' +
+            '<div class="stat"><div class="v">' + num(cache.drivers.length) + '</div><div class="l">كل المناديب</div></div>' +
+            '<div class="stat good"><div class="v">' + num(online.length) + '</div><div class="l">متصلون الآن</div></div>' +
+            '<div class="stat"><div class="v">' + money(salaryTotal) + '</div><div class="l">مجموع الرواتب الشهرية</div></div>' +
+            "</div>";
+          if (!cache.drivers.length) html += emptyHTML("لا يوجد مناديب بعد");
+          else html += cache.drivers.map(function (d) {
+            var p = cache.driverNames[d.profile_id] || {};
+            var st = p.is_active === false ? '<span class="badge off">حساب موقوف</span>'
+              : d.is_online ? (activeCounts[d.id] ? '<span class="badge progress">مشغول</span>' : '<span class="badge on">متصل ومتاح</span>')
+              : '<span class="badge off">غير متصل</span>';
+            return '<article class="card"><div class="row"><div class="grow">' +
+              '<span class="title">' + esc(p.full_name || "مندوب") + "</span> " + st +
+              '<dl class="kv">' +
+              kv("رقم المندوب", esc(d.driver_no || "—")) +
+              kv("الجوال", esc(p.phone || "—")) +
+              kv("المركبة", esc(d.vehicle || "—")) +
+              kv("الراتب الشهري", d.monthly_salary === null || d.monthly_salary === undefined ? "—" : money(d.monthly_salary)) +
+              kv("طلبات نشطة الآن", num(activeCounts[d.id] || 0)) +
+              kv("توصيلات مسلّمة (الكل)", num(deliveredCounts[d.id] || 0)) +
+              "</dl>" +
+              '<div class="actions"><button class="btn small" type="button" data-edit-driver="' + d.id + '">تعديل بيانات المندوب</button></div>' +
+              "</div></div></article>";
+          }).join("");
+          root.innerHTML = html;
+          $("#newDriverBtn").addEventListener("click", function () { newDriverForm(root); });
+          $all("[data-edit-driver]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              var d = cache.drivers.filter(function (x) { return x.id === b.getAttribute("data-edit-driver"); })[0];
+              if (d) driverForm(d, root);
+            });
+          });
+        });
+      }
+      function driverForm(d, root) {
+        var p = cache.driverNames[d.profile_id] || {};
+        openSheet(sheetHead("تعديل مندوب") +
+          '<div class="field"><label>الاسم</label><input type="text" value="' + esc(p.full_name || "") + '" disabled /></div>' +
+          '<div class="field"><label for="dfNo">رقم المندوب</label><input id="dfNo" type="number" dir="ltr" value="' + esc(d.driver_no) + '" /></div>' +
+          '<div class="field"><label for="dfVehicle">المركبة</label><input id="dfVehicle" type="text" value="' + esc(d.vehicle || "") + '" /></div>' +
+          '<div class="field"><label for="dfSalary">الراتب الشهري (ريال)</label><input id="dfSalary" type="number" step="any" dir="ltr" value="' + (d.monthly_salary === null || d.monthly_salary === undefined ? "" : esc(d.monthly_salary)) + '" /></div>' +
+          '<button class="btn primary block" type="button" id="dfSave">حفظ</button>');
+        $("#dfSave").addEventListener("click", function () {
+          var row = {
+            driver_no: Number($("#dfNo").value),
+            vehicle: $("#dfVehicle").value.trim() || null,
+            monthly_salary: $("#dfSalary").value === "" ? null : Number($("#dfSalary").value)
+          };
+          var btn = this; btn.disabled = true; btn.textContent = "جارٍ الحفظ…";
+          sb.from("drivers").update(row).eq("id", d.id).then(function (r) {
+            if (r.error) { toast(errText(r.error)); btn.disabled = false; btn.textContent = "حفظ"; return; }
+            closeSheet(); toast("تم الحفظ"); cache.drivers = []; renderDrivers(root);
+          });
+        });
+      }
+      function newDriverForm(root) {
+        var nextNo = cache.drivers.reduce(function (a, d) { return Math.max(a, Number(d.driver_no) || 0); }, 1000) + 1;
+        openSheet(sheetHead("إضافة مندوب") +
+          '<div class="msg error" id="caErr" hidden></div>' +
+          '<div class="field"><label for="ndName">اسم المندوب</label><input id="ndName" type="text" /></div>' +
+          '<div class="field"><label for="ndEmail">البريد الإلكتروني</label><input id="ndEmail" type="email" dir="ltr" autocomplete="off" /></div>' +
+          '<div class="field"><label for="ndPassword">كلمة المرور (تعطيها للمندوب)</label><input id="ndPassword" type="text" dir="ltr" autocomplete="off" /></div>' +
+          '<div class="field"><label for="ndPhone">الجوال</label><input id="ndPhone" type="tel" dir="ltr" /></div>' +
+          '<div class="field"><label for="ndNo">رقم المندوب</label><input id="ndNo" type="number" dir="ltr" value="' + nextNo + '" /></div>' +
+          '<div class="field"><label for="ndVehicle">المركبة</label><input id="ndVehicle" type="text" /></div>' +
+          '<div class="field"><label for="ndSalary">الراتب الشهري (ريال)</label><input id="ndSalary" type="number" step="any" min="0" dir="ltr" /></div>' +
+          '<button class="btn primary block" type="button" id="ndSave">إنشاء حساب المندوب</button>');
+        $("#ndSave").addEventListener("click", function () {
+          var body = {
+            email: $("#ndEmail").value.trim(),
+            password: $("#ndPassword").value,
+            full_name: $("#ndName").value.trim(),
+            phone: $("#ndPhone").value.trim() || null,
+            role: "driver",
+            driver_no: Number($("#ndNo").value || 0),
+            vehicle: $("#ndVehicle").value.trim() || null,
+            monthly_salary: $("#ndSalary").value === "" ? null : Number($("#ndSalary").value)
+          };
+          if (!body.full_name || !body.email || !body.password) { showSheetError("أكمل الاسم والبريد وكلمة المرور"); return; }
+          if (body.password.length < 6) { showSheetError("كلمة المرور ٦ أحرف على الأقل"); return; }
+          if (!body.driver_no) { showSheetError("اكتب رقم المندوب"); return; }
+          var btn = this; btn.disabled = true; btn.textContent = "جارٍ الإنشاء…";
+          createAccount(body).then(function () {
+            closeSheet(); toast("تم إنشاء حساب المندوب"); cache.drivers = []; cache.profiles = []; renderDrivers(root);
+          }).catch(function (err) {
+            btn.disabled = false; btn.textContent = "إنشاء حساب المندوب";
+            showSheetError(createAccountError(err));
+          });
+        });
+      }
+
+      /* ================= Accounts & invoices (all kitchens + supervisors) ================= */
+      function downloadCSV(filename, rows) {
+        var csv = rows.map(function (r) {
+          return r.map(function (c) {
+            var s = String(c === null || c === undefined ? "" : c);
+            return '"' + s.replace(/"/g, '""') + '"';
+          }).join(",");
+        }).join("\r\n");
+        var blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+      }
+      function renderAccounts(root) {
+        Promise.all([
+          loadCore(),
+          sb.from("kitchen_accounts").select("*").order("kitchen_name"),
+          sb.from("supervisor_accounts").select("*").order("supervisor_name"),
+          sb.from("kitchen_order_counts").select("*"),
+          sb.from("payments").select("*").order("created_at", { ascending: false }).limit(100)
+        ]).then(function (res) {
+          var kAcc = (res[1] && res[1].data) || [];
+          var sAcc = (res[2] && res[2].data) || [];
+          var counts = {};
+          ((res[3] && res[3].data) || []).forEach(function (r) { counts[r.kitchen_id] = r; });
+          var pays = (res[4] && res[4].data) || [];
+          var dueTotal = kAcc.reduce(function (a, r) { return a + Number(r.balance_due || 0); }, 0);
+          var paidTotal = kAcc.reduce(function (a, r) { return a + Number(r.total_paid || 0); }, 0);
+          var feesTotal = kAcc.reduce(function (a, r) { return a + Number(r.total_delivery_fees || 0); }, 0);
+          var usageByKitchen = {};
+          cache.kitchens.forEach(function (k) { usageByKitchen[k.id] = usageForKitchen(k.id); });
+
+          var html = '<div class="page-head"><div class="grow"><h1>الحسابات والفواتير</h1>' +
+            '<div class="sub">حسابات كل المطاعم وكل المشرفين في مكان واحد.</div></div>' +
+            '<button class="btn primary" type="button" id="newInvoiceBtn">إنشاء فاتورة</button> ' +
+            '<button class="btn" type="button" id="accountsCsvBtn">تنزيل CSV</button></div>' +
+            '<div class="stats">' +
+            '<div class="stat"><div class="v">' + money(feesTotal) + '</div><div class="l">إجمالي أجور التوصيل</div></div>' +
+            '<div class="stat good"><div class="v">' + money(paidTotal) + '</div><div class="l">إجمالي المدفوع</div></div>' +
+            '<div class="stat' + (dueTotal > 0 ? " alert" : "") + '"><div class="v">' + money(dueTotal) + '</div><div class="l">إجمالي المستحق على المطاعم</div></div>' +
+            "</div>";
+
+          html += "<h2>حسابات المطاعم</h2>";
+          html += kAcc.length ? kAcc.map(function (r) {
+            var c = counts[r.kitchen_id];
+            var u = usageByKitchen[r.kitchen_id];
+            return '<article class="card"><div class="title">' + esc(r.kitchen_name) + "</div>" +
+              (Number(r.balance_due) > 0 ? ' <span class="badge bad">يوجد مبلغ مستحق</span>' : "") +
+              '<dl class="kv">' +
+              kv("الاشتراك الشهري", r.current_monthly_price === null || r.current_monthly_price === undefined ? "—" : money(r.current_monthly_price)) +
+              kv("الأيام الباقية", num(r.remaining_days)) +
+              kv("قيمة الباقي", money(r.remaining_value)) +
+              pkgUsageKv(u) +
+              (c ? kv("عدد الطلبات", num(c.orders_count)) + kv("طلبات ملغاة", num(c.cancelled_count)) : "") +
+              kv("توصيلات مسلّمة", num(r.delivered_count)) +
+              kv("أجور التوصيل", money(r.total_delivery_fees)) +
+              kv("مفوتر", money(r.total_invoiced)) +
+              kv("مدفوع", money(r.total_paid)) +
+              kv("المستحق", money(r.balance_due)) +
+              "</dl>" +
+              '<div class="actions"><button class="btn small" type="button" data-monthly-kitchen="' + r.kitchen_id + '">الكشف الشهري</button></div>' +
+              "</article>";
+          }).join("") : emptyHTML("لا توجد حسابات مطاعم بعد");
+
+          html += "<h2 style='margin-top:1.4rem'>حسابات المشرفين</h2>";
+          html += sAcc.length ? sAcc.map(function (r) {
+            return '<article class="card"><div class="title">' + esc(r.supervisor_name) + "</div> " +
+              (r.is_active ? '<span class="badge on">مفعّل</span>' : '<span class="badge off">موقوف</span>') +
+              '<dl class="kv">' +
+              kv("مطاعم مسندة", num(r.kitchens_count)) +
+              kv("توصيلات مسلّمة", num(r.delivered_count)) +
+              kv("أجور التوصيل", money(r.total_delivery_fees)) +
+              kv("مفوتر", money(r.total_invoiced)) +
+              kv("مدفوع", money(r.total_paid)) +
+              kv("المستحق", money(r.balance_due)) +
+              kv("اشتراكات سارية", num(r.active_subscriptions)) +
+              kv("قيمة الاشتراكات الباقية", money(r.subscriptions_remaining_value)) +
+              kv("إسنادات قام بها", num(r.assignments_made)) +
+              kv("إلغاءات قام بها", num(r.cancellations_made)) +
+              "</dl>" +
+              '<div class="actions"><button class="btn small" type="button" data-monthly-sup="' + r.supervisor_id + '">الكشف الشهري</button></div>' +
+              "</article>";
+          }).join("") : emptyHTML("لا توجد حسابات مشرفين بعد");
+
+          html += '<h2 style="margin-top:1.4rem">الفواتير</h2><div id="paymentList">' +
+            (pays.length ? pays.map(function (p) {
+              return '<article class="card"><div class="row"><div class="grow">' +
+                '<span class="title">' + esc(kitchenName(p.kitchen_id)) + "</span> " +
+                (p.status === "paid" ? '<span class="badge on">مدفوعة</span>' : '<span class="badge progress">غير مدفوعة</span>') +
+                '<dl class="kv">' +
+                kv("الفترة", fmtDate(p.period_start) + " — " + fmtDate(p.period_end)) +
+                kv("عدد الطلبات", num(p.orders_count)) +
+                kv("المجموع", money(p.total_fees)) +
+                (p.paid_at ? kv("تاريخ الدفع", fmtTime(p.paid_at)) : "") +
+                (p.note ? kv("ملاحظة", esc(p.note)) : "") +
+                "</dl></div>" +
+                (p.status !== "paid" ? '<button class="btn small primary" type="button" data-pay="' + p.id + '">تحديد كمدفوعة</button>' : "") +
+                "</div></article>";
+            }).join("") : emptyHTML("لا توجد فواتير بعد")) + "</div>";
+          root.innerHTML = html;
+
+          $("#newInvoiceBtn").addEventListener("click", function () { invoiceForm(root); });
+          $("#accountsCsvBtn").addEventListener("click", function () {
+            var rows = [["المطعم", "الاشتراك الشهري", "الأيام الباقية", "قيمة الباقي", "توصيلات مسلمة", "أجور التوصيل", "مفوتر", "مدفوع", "المستحق"]];
+            kAcc.forEach(function (r) {
+              rows.push([r.kitchen_name, r.current_monthly_price || 0, r.remaining_days || 0, r.remaining_value || 0,
+                r.delivered_count || 0, r.total_delivery_fees || 0, r.total_invoiced || 0, r.total_paid || 0, r.balance_due || 0]);
+            });
+            downloadCSV("kitchen-accounts-" + todayStr() + ".csv", rows);
+            toast("تم تنزيل ملف الحسابات");
+          });
+          $all("[data-pay]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              b.disabled = true;
+              sb.from("payments").update({ status: "paid", paid_at: new Date().toISOString() })
+                .eq("id", b.getAttribute("data-pay")).then(function (r) {
+                  if (r.error) { toast(errText(r.error)); b.disabled = false; return; }
+                  toast("تم تحديد الفاتورة كمدفوعة"); renderAccounts(root);
+                });
+            });
+          });
+          $all("[data-monthly-kitchen]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              monthlySheet("kitchen_monthly_accounts", "kitchen_id", b.getAttribute("data-monthly-kitchen"), kitchenName(b.getAttribute("data-monthly-kitchen")));
+            });
+          });
+          $all("[data-monthly-sup]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              monthlySheet("supervisor_monthly_accounts", "supervisor_id", b.getAttribute("data-monthly-sup"), profileName(b.getAttribute("data-monthly-sup")));
+            });
+          });
+        });
+      }
+      function monthlySheet(table, col, id, name) {
+        openSheet(sheetHead("الكشف الشهري — " + name) + loadingHTML());
+        sb.from(table).select("*").eq(col, id).order("month_start", { ascending: false }).then(function (r) {
+          var rows = (r && r.data) || [];
+          openSheet(sheetHead("الكشف الشهري — " + name) +
+            (rows.length
+              ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>الشهر</th><th>توصيلات مسلّمة</th><th>أجور التوصيل</th></tr></thead><tbody>' +
+                rows.map(function (x) {
+                  var d = new Date(x.month_start + "T12:00:00");
+                  var label = isNaN(d) ? esc(x.month_start) : d.toLocaleDateString("ar-SA-u-nu-latn", { year: "numeric", month: "long" });
+                  return "<tr><td><strong>" + label + "</strong></td><td>" + num(x.delivered_count) + "</td><td>" + money(x.total_delivery_fees) + "</td></tr>";
+                }).join("") + "</tbody></table></div>"
+              : emptyHTML("لا توجد كشوف شهرية بعد")) +
+            '<button class="btn block" type="button" onclick="closeSheet()" style="margin-top:.8rem">إغلاق</button>');
+        });
+      }
+      function invoiceForm(root) {
+        loadKitchens().then(function () {
+          var start = todayStr().slice(0, 8) + "01";
+          openSheet(sheetHead("إنشاء فاتورة") +
+            '<div class="field"><label for="ivKitchen">المطعم</label><select id="ivKitchen">' +
+            cache.kitchens.map(function (k) { return '<option value="' + k.id + '">' + esc(k.name) + "</option>"; }).join("") + "</select></div>" +
+            '<div class="field"><label for="ivStart">من تاريخ</label><input id="ivStart" type="date" dir="ltr" value="' + start + '" /></div>' +
+            '<div class="field"><label for="ivEnd">إلى تاريخ</label><input id="ivEnd" type="date" dir="ltr" value="' + todayStr() + '" /></div>' +
+            '<div class="field"><label for="ivNote">ملاحظة</label><input id="ivNote" type="text" /></div>' +
+            '<button class="btn primary block" type="button" id="ivSave">إنشاء الفاتورة</button>');
+          $("#ivSave").addEventListener("click", function () {
+            var kid = $("#ivKitchen").value, ps = $("#ivStart").value, pe = $("#ivEnd").value;
+            if (!kid || !ps || !pe) { toast("أكمل بيانات الفاتورة"); return; }
+            var btn = this; btn.disabled = true; btn.textContent = "جارٍ الحساب…";
+            sb.from("orders").select("delivery_fee")
+              .eq("kitchen_id", kid).eq("status", "delivered")
+              .gte("delivered_at", ps + "T00:00:00").lte("delivered_at", pe + "T23:59:59")
+              .then(function (r) {
+                if (r.error) { toast(errText(r.error)); btn.disabled = false; btn.textContent = "إنشاء الفاتورة"; return; }
+                var rows = r.data || [];
+                var total = rows.reduce(function (a, o) { return a + Number(o.delivery_fee || 0); }, 0);
+                sb.from("payments").insert({
+                  kitchen_id: kid, period_start: ps, period_end: pe,
+                  orders_count: rows.length, total_fees: Math.round(total * 100) / 100,
+                  note: $("#ivNote").value.trim() || null
+                }).then(function (r2) {
+                  if (r2.error) { toast(errText(r2.error)); btn.disabled = false; btn.textContent = "إنشاء الفاتورة"; return; }
+                  closeSheet(); toast("تم إنشاء الفاتورة"); renderAccounts(root);
+                });
+              });
+          });
+        });
+      }
+
+      /* ================= Reports ================= */
+      function renderReports(root) {
+        var t = todayStr();
+        var weekAgo = plusDaysStr(t, -6);
+        var monthStart = t.slice(0, 8) + "01";
+        Promise.all([
+          loadCore(),
+          sb.from("orders").select("id, status, delivery_fee, kitchen_id, driver_id, created_at")
+            .gte("created_at", monthStart + "T00:00:00").limit(10000),
+          sb.from("drivers").select("id, monthly_salary")
+        ]).then(function (res) {
+          var month = (res[1] && res[1].data) || [];
+          var inRange = function (o, from) { return String(o.created_at || "") >= from; };
+          function agg(rows) {
+            return {
+              total: rows.length,
+              delivered: rows.filter(function (o) { return o.status === "delivered"; }).length,
+              cancelled: rows.filter(function (o) { return o.status === "cancelled"; }).length,
+              fees: rows.filter(function (o) { return o.status === "delivered"; })
+                .reduce(function (a, o) { return a + Number(o.delivery_fee || 0); }, 0)
+            };
+          }
+          var aDay = agg(month.filter(function (o) { return inRange(o, t); }));
+          var aWeek = agg(month.filter(function (o) { return inRange(o, weekAgo); }));
+          var aMonth = agg(month);
+          var salaryTotal = ((res[2] && res[2].data) || []).reduce(function (a, d) { return a + Number(d.monthly_salary || 0); }, 0);
+          var html = '<div class="page-head"><div class="grow"><h1>التقارير</h1>' +
+            '<div class="sub">أداء كل المطاعم والمناديب. مستحقات المناديب هي مجموع الرواتب الشهرية فقط.</div></div>' +
+            '<button class="btn" type="button" id="repCsvBtn">تنزيل تقرير المطاعم CSV</button></div>' +
+            '<div class="stats">' +
+            '<div class="stat"><div class="v">' + num(aDay.total) + '</div><div class="l">طلبات اليوم</div></div>' +
+            '<div class="stat"><div class="v">' + num(aWeek.total) + '</div><div class="l">طلبات آخر ٧ أيام</div></div>' +
+            '<div class="stat"><div class="v">' + num(aMonth.total) + '</div><div class="l">طلبات هذا الشهر</div></div>' +
+            '<div class="stat good"><div class="v">' + money(aMonth.fees) + '</div><div class="l">أجور توصيل هذا الشهر</div></div>' +
+            '<div class="stat"><div class="v">' + money(salaryTotal) + '</div><div class="l">مستحقات المناديب (رواتب شهرية)</div></div>' +
+            '<div class="stat"><div class="v">' + money(aMonth.fees) + '</div><div class="l">مستحقات الشركة (أجور التوصيل)</div></div>' +
+            "</div>";
+          html += "<h2>أداء كل مطعم — هذا الشهر</h2>";
+          var perKitchen = cache.kitchens.map(function (k) {
+            var rows = month.filter(function (o) { return o.kitchen_id === k.id; });
+            var a = agg(rows);
+            return { name: k.name, a: a };
+          });
+          html += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>المطعم</th><th>الطلبات</th><th>مسلّمة</th><th>ملغاة</th><th>أجور التوصيل</th></tr></thead><tbody>' +
+            perKitchen.map(function (r) {
+              return "<tr><td><strong>" + esc(r.name) + "</strong></td><td>" + num(r.a.total) + "</td><td>" + num(r.a.delivered) + "</td><td>" + num(r.a.cancelled) + "</td><td>" + money(r.a.fees) + "</td></tr>";
+            }).join("") + "</tbody></table></div>";
+          html += '<h2 style="margin-top:1.4rem">أداء كل مندوب — هذا الشهر</h2>';
+          var perDriver = cache.drivers.map(function (d) {
+            var rows = month.filter(function (o) { return o.driver_id === d.id; });
+            var a = agg(rows);
+            return { name: driverLabel(d), a: a };
+          }).sort(function (x, y) { return y.a.delivered - x.a.delivered; });
+          html += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>المندوب</th><th>الطلبات</th><th>مسلّمة</th><th>ملغاة</th><th>أجور التوصيل</th></tr></thead><tbody>' +
+            perDriver.map(function (r) {
+              return "<tr><td><strong>" + esc(r.name) + "</strong></td><td>" + num(r.a.total) + "</td><td>" + num(r.a.delivered) + "</td><td>" + num(r.a.cancelled) + "</td><td>" + money(r.a.fees) + "</td></tr>";
+            }).join("") + "</tbody></table></div>";
+          root.innerHTML = html;
+          $("#repCsvBtn").addEventListener("click", function () {
+            var rows = [["المطعم", "الطلبات", "مسلمة", "ملغاة", "أجور التوصيل"]];
+            perKitchen.forEach(function (r) { rows.push([r.name, r.a.total, r.a.delivered, r.a.cancelled, r.a.fees]); });
+            downloadCSV("kitchens-report-" + t + ".csv", rows);
+            toast("تم تنزيل التقرير");
+          });
+        });
+      }
+
+      /* ================= Pricing ================= */
+      function renderPricing(root) {
+        loadPricingData().then(function () {
+          var html = '<div class="page-head"><div class="grow"><h1>أسعار التوصيل</h1>' +
+            '<div class="sub">أجرة التوصيل حسب المنطقة، وتظهر للمشرفين عند إنشاء الطلبات.</div></div>' +
+            '<button class="btn primary" type="button" id="newPriceBtn">إضافة منطقة</button></div>';
+          html += cache.pricing.length ? cache.pricing.map(function (p) {
+            return '<article class="card"><div class="row"><div class="grow">' +
+              '<span class="title">' + esc(p.zone_name) + "</span> " +
+              (p.is_active ? '<span class="badge on">مفعّلة</span>' : '<span class="badge off">موقوفة</span>') +
+              '<div class="meta">أجرة التوصيل: <span class="money">' + money(p.price) + "</span></div>" +
+              "</div>" +
+              '<button class="btn small" type="button" data-edit-price="' + p.id + '">تعديل</button>' +
+              "</div></article>";
+          }).join("") : emptyHTML("لا توجد مناطق أسعار بعد");
+          root.innerHTML = html;
+          $("#newPriceBtn").addEventListener("click", function () { priceForm(null, root); });
+          $all("[data-edit-price]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              var p = cache.pricing.filter(function (x) { return x.id === b.getAttribute("data-edit-price"); })[0];
+              if (p) priceForm(p, root);
+            });
+          });
+        });
+      }
+      function priceForm(p, root) {
+        var isNew = !p;
+        p = p || { zone_name: "", price: "", is_active: true };
+        openSheet(sheetHead(isNew ? "إضافة منطقة" : "تعديل منطقة") +
+          '<div class="field"><label for="pfZone">اسم المنطقة</label><input id="pfZone" type="text" value="' + esc(p.zone_name) + '" /></div>' +
+          '<div class="field"><label for="pfPrice">أجرة التوصيل (ريال)</label><input id="pfPrice" type="number" step="any" min="0" dir="ltr" value="' + esc(p.price) + '" /></div>' +
+          (isNew ? "" : '<label class="checkline"><input id="pfActive" type="checkbox"' + (p.is_active ? " checked" : "") + " /> المنطقة مفعّلة</label>") +
+          '<button class="btn primary block" type="button" id="pfSave">حفظ</button>');
+        $("#pfSave").addEventListener("click", function () {
+          var row = { zone_name: $("#pfZone").value.trim(), price: Number($("#pfPrice").value || 0) };
+          if (!row.zone_name) { toast("اكتب اسم المنطقة"); return; }
+          var btn = this; btn.disabled = true; btn.textContent = "جارٍ الحفظ…";
+          var q = isNew ? sb.from("delivery_pricing").insert(row)
+            : sb.from("delivery_pricing").update(Object.assign(row, { is_active: $("#pfActive").checked })).eq("id", p.id);
+          q.then(function (r) {
+            if (r.error) { toast(errText(r.error)); btn.disabled = false; btn.textContent = "حفظ"; return; }
+            closeSheet(); toast("تم الحفظ"); cache.pricing = []; renderPricing(root);
+          });
+        });
+      }
+
+      /* ================= Settings ================= */
+      function renderSettings(root) {
+        root.innerHTML =
+          '<div class="page-head"><div class="grow"><h1>الإعدادات</h1>' +
+          '<div class="sub">بيانات حساب المدير العام وتقسيم اللوحات في النظام.</div></div></div>' +
+          '<article class="card"><div class="title">حساب المدير العام</div>' +
+          '<dl class="kv">' +
+          kv("الاسم", esc(me.full_name || "—")) +
+          kv("الجوال", esc(me.phone || "—")) +
+          kv("الدور", "مدير عام — يرى كل المطاعم والمشرفين والحسابات") +
+          "</dl></article>" +
+          '<article class="card"><div class="title">كيف تتقسم اللوحات؟</div>' +
+          '<dl class="kv">' +
+          kv("لوحة المدير العام (هذه)", "كل المطاعم، كل المشرفين وصلاحياتهم، الاشتراكات، الحسابات والفواتير، والتقارير العامة") +
+          kv("لوحة المشرف", "عند كل مطعم مشرف خاص به يدير طلبات مطعمه ومناديبه فقط، ولا يرى أي مطعم آخر") +
+          kv("لوحة المطعم", "كل مطعم يرسل طلباته ويتابعها من حسابه الخاص") +
+          kv("لوحة المندوب", "المندوب يستلم الطلبات المسندة إليه ويثبت التسليم بالصورة") +
+          "</dl>" +
+          '<p class="sub">صلاحيات كل مشرف تُضبط من صفحة «المشرفون والصلاحيات» هنا، وتسري على مطعمه فقط.</p></article>';
+      }
+
+      /* ---------- Boot ---------- */
+      loadMyProfile();
+    </script>
+  </body>
+</html>
