@@ -1,0 +1,1524 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>ARJAA AL YAMAMAH — DRIVER APP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f2f7f2;
+        --surface: #ffffff;
+        --surface2: #eaf2eb;
+        --ink: #12211a;
+        --muted: #5b7263;
+        --line: #dfe9e0;
+        --green: #16a35c;
+        --green-dark: #0b7a43;
+        --green-soft: #e2f5ea;
+        --red: #d92d20;
+        --red-soft: #fdecea;
+        --amber: #96690a;
+        --amber-soft: #fdf3d7;
+        --blue: #175cd3;
+        --blue-soft: #e8f0fe;
+        --shadow: 0 1px 3px rgba(18, 33, 26, .05), 0 10px 28px rgba(18, 33, 26, .06);
+        color-scheme: light;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+        font-size: 19px;
+        line-height: 1.55;
+      }
+      button, input, textarea { font: inherit; }
+      button { cursor: pointer; }
+      .wrap { max-width: 560px; margin: 0 auto; padding: 18px 16px 40px; }
+
+      /* ---------- Login ---------- */
+      .login-box { margin-top: 6vh; }
+      .login-card {
+        background: var(--surface); border-radius: 26px; box-shadow: var(--shadow);
+        padding: 34px 22px 28px;
+      }
+      .login-badge {
+        width: 76px; height: 76px; border-radius: 24px; margin: 0 auto 18px;
+        background: var(--green); display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 12px 26px rgba(22, 163, 92, .3);
+      }
+      .login-badge svg { width: 40px; height: 40px; stroke: #fff; }
+      .login-box h1 { font-size: 24px; margin: 0 0 2px; text-align: center; font-weight: 900; letter-spacing: .4px; direction: ltr; }
+      .login-box .brand-ar { text-align: center; font-size: 21px; font-weight: 900; margin: 0 0 2px; }
+      .login-box .sub { text-align: center; color: var(--muted); margin: 0 0 26px; font-size: 17px; font-weight: 700; }
+      .field { margin-bottom: 16px; }
+      .field label { display: block; font-weight: 800; margin-bottom: 6px; }
+      .field input, .field textarea {
+        width: 100%; min-height: 58px; padding: 12px 16px;
+        border: 1.5px solid var(--line); border-radius: 14px;
+        background: var(--surface); color: var(--ink);
+      }
+      .field input:focus, .field textarea:focus { outline: 2px solid var(--green); outline-offset: 0; border-color: var(--green); }
+      .field textarea { min-height: 84px; resize: vertical; }
+
+      /* ---------- Buttons ---------- */
+      .btn {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        width: 100%; min-height: 58px; padding: 12px 16px;
+        border: none; border-radius: 16px;
+        font-size: 19px; font-weight: 800; text-align: center;
+        background: var(--green); color: #fff; text-decoration: none;
+      }
+      .btn:active { background: var(--green-dark); }
+      .btn[disabled] { opacity: .55; cursor: default; }
+      .btn.ghost { background: var(--surface); color: var(--ink); border: 1.5px solid var(--line); box-shadow: var(--shadow); }
+      .btn.ghost:active { background: var(--surface2); }
+      .btn.danger { background: var(--red); color: #fff; }
+      .btn.soft-danger { background: var(--red-soft); color: var(--red); }
+      .btn.blue { background: var(--blue-soft); color: var(--blue); }
+      .btn.small { min-height: 52px; font-size: 17px; border-radius: 14px; }
+      .btn-row { display: flex; gap: 10px; }
+      .btn-row .btn { flex: 1; }
+
+      .msg {
+        display: none; border-radius: 14px; padding: 13px 16px;
+        margin: 14px 0; font-weight: 700; font-size: 17px;
+      }
+      .msg.err { display: block; background: var(--red-soft); color: var(--red); }
+      .msg.ok { display: block; background: var(--green-soft); color: var(--green-dark); }
+
+      /* ---------- Driver header ---------- */
+      .driver-card {
+        background: var(--surface); border-radius: 22px; box-shadow: var(--shadow);
+        padding: 18px; margin-bottom: 16px;
+      }
+      .driver-top { display: flex; align-items: center; gap: 14px; }
+      .avatar {
+        width: 58px; height: 58px; border-radius: 50%; flex: none;
+        background: var(--green-soft); color: var(--green-dark);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 26px; font-weight: 900;
+      }
+      .avatar-img { width: 58px; height: 58px; border-radius: 50%; flex: none; object-fit: cover; }
+      .driver-top .grow { flex: 1; min-width: 0; }
+      .driver-top .name { font-size: 23px; font-weight: 900; line-height: 1.3; }
+      .driver-top .no { color: var(--muted); font-size: 16px; font-weight: 600; }
+      .state-pill {
+        display: inline-flex; align-items: center; gap: 8px; flex: none;
+        padding: 7px 14px; border-radius: 999px;
+        background: var(--surface2); font-weight: 800; font-size: 16px;
+      }
+      .state-pill .dot { width: 12px; height: 12px; border-radius: 50%; background: #9db3a3; flex: none; }
+      .state-pill.on { background: var(--green-soft); color: var(--green-dark); }
+      .state-pill.on .dot { background: var(--green); box-shadow: 0 0 0 4px rgba(22, 163, 92, .18); }
+
+      /* ---------- Big work button ---------- */
+      .work-btn {
+        min-height: 96px; font-size: 27px; font-weight: 900;
+        border-radius: 22px; margin-bottom: 20px;
+        box-shadow: 0 14px 30px rgba(22, 163, 92, .28);
+      }
+      .work-btn.off-state { background: var(--red); box-shadow: 0 14px 30px rgba(217, 45, 32, .22); }
+      .work-btn.off-state:active { background: var(--red); opacity: .85; }
+
+      .loc-help {
+        background: var(--amber-soft); color: var(--ink);
+        border-radius: 16px; padding: 14px 16px; margin-bottom: 16px;
+      }
+      .loc-help-title { font-weight: 900; font-size: 19px; margin-bottom: 6px; }
+      .loc-help ol { margin: 0; padding-inline-start: 22px; }
+      .loc-help li { padding: 3px 0; font-weight: 700; }
+
+      /* ---------- New order alert ---------- */
+      .new-alert {
+        background: var(--amber-soft); border: 2px solid var(--amber);
+        border-radius: 18px; padding: 14px 16px; margin-bottom: 16px;
+        animation: pulse-border 1.2s ease-in-out infinite;
+      }
+      @keyframes pulse-border { 0%, 100% { box-shadow: 0 0 0 0 rgba(150, 105, 10, 0); } 50% { box-shadow: 0 0 0 6px rgba(150, 105, 10, .15); } }
+      @media (prefers-reduced-motion: reduce) { .new-alert { animation: none; } }
+      .new-alert .t { font-weight: 900; font-size: 20px; margin-bottom: 8px; }
+      .new-alert .btn-row .btn { min-height: 50px; font-size: 17px; }
+
+      h2.sec { font-size: 21px; margin: 24px 2px 12px; font-weight: 900; }
+      .empty {
+        background: var(--surface); border-radius: 18px; box-shadow: var(--shadow);
+        padding: 30px 16px; text-align: center;
+        color: var(--muted); font-weight: 700;
+      }
+      .empty svg { width: 40px; height: 40px; stroke: var(--muted); display: block; margin: 0 auto 8px; }
+
+      /* ---------- Stats ---------- */
+      .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .stat-card {
+        background: var(--surface); border-radius: 18px; box-shadow: var(--shadow);
+        padding: 16px 6px 12px; text-align: center;
+      }
+      .stat-card .num { font-size: 32px; font-weight: 900; line-height: 1.15; color: var(--green-dark); }
+      .stat-card .lab { color: var(--muted); font-size: 15px; font-weight: 800; margin-top: 2px; }
+
+      /* ---------- Order cards ---------- */
+      .card {
+        background: var(--surface); border-radius: 22px; box-shadow: var(--shadow);
+        padding: 18px; margin-bottom: 16px;
+      }
+      .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+      .card-head .ono { font-size: 23px; font-weight: 900; }
+      .card-head .otime { color: var(--muted); font-size: 15px; font-weight: 700; }
+      .badge {
+        margin-inline-start: auto; padding: 6px 14px; border-radius: 999px;
+        font-size: 15px; font-weight: 800; background: var(--amber-soft); color: var(--amber);
+        white-space: nowrap;
+      }
+      .badge.done { background: var(--green-soft); color: var(--green-dark); }
+      .badge.bad { background: var(--red-soft); color: var(--red); }
+      .badge.info { background: var(--blue-soft); color: var(--blue); }
+
+      /* Stage progress */
+      .steps { display: flex; align-items: flex-start; margin: 6px 0 16px; }
+      .step { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; position: relative; }
+      .step::before {
+        content: ""; position: absolute; top: 14px; inset-inline-start: -50%;
+        width: 100%; height: 4px; border-radius: 2px; background: var(--line);
+      }
+      .step:first-child::before { display: none; }
+      .step.done::before, .step.current::before { background: var(--green); }
+      .step .sdot {
+        width: 28px; height: 28px; border-radius: 50%; z-index: 1;
+        background: var(--surface2); border: 2.5px solid var(--line);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 15px; font-weight: 900; color: var(--muted);
+      }
+      .step.done .sdot { background: var(--green); border-color: var(--green); color: #fff; }
+      .step.current .sdot {
+        background: var(--surface); border-color: var(--green); color: var(--green-dark);
+        box-shadow: 0 0 0 5px var(--green-soft);
+      }
+      .step .slab { font-size: 13.5px; font-weight: 700; color: var(--muted); text-align: center; }
+      .step.done .slab, .step.current .slab { color: var(--ink); }
+
+      .rows { margin: 0 0 12px; }
+      .rows .r { display: flex; gap: 8px; padding: 5px 0; }
+      .rows .k { color: var(--muted); font-weight: 700; flex: none; min-width: 74px; }
+      .rows .v { font-weight: 700; word-break: break-word; }
+
+      /* Phone (after arrival only) */
+      .phone-row {
+        display: flex; align-items: center; gap: 10px;
+        background: var(--green-soft); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px;
+      }
+      .phone-row .num { font-size: 21px; font-weight: 900; direction: ltr; flex: 1; min-width: 0; }
+      .phone-row a.num-link {
+        background: none; border: none; padding: 4px 0; margin: 0;
+        color: inherit; font: inherit; font-size: 21px; font-weight: 900;
+        text-align: start; cursor: pointer; text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .phone-row a.num-link:active { opacity: .65; }
+      .phone-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+      .icon-btn {
+        width: 54px; height: 54px; border-radius: 50%; flex: none;
+        display: flex; align-items: center; justify-content: center;
+        text-decoration: none; box-shadow: var(--shadow);
+        position: relative; z-index: 1; pointer-events: auto; -webkit-tap-highlight-color: transparent;
+        background: var(--surface); color: var(--green-dark); border: 1.5px solid var(--line);
+        font: inherit; cursor: pointer; padding: 0;
+      }
+      .icon-btn svg { width: 27px; height: 27px; pointer-events: none; stroke: currentColor; fill: none; }
+      .icon-btn:active { transform: scale(.94); }
+      .icon-btn.whatsapp { background: #25D366; border-color: #25D366; color: #fff; }
+      .icon-btn.whatsapp svg { width: 30px; height: 30px; fill: #fff; stroke: none; }
+      .icon-btn.whatsapp:active { background: #1eb856; }
+      .phone-big-row { margin: -4px 0 12px; }
+      .btn.call-big { background: var(--green); color: #fff; min-height: 58px; }
+      .btn.call-big:active { background: var(--green-dark); }
+      .btn.call-big svg { width: 24px; height: 24px; flex: none; pointer-events: none; stroke: #fff; fill: none; }
+      .copy-num-btn { margin: -4px 0 12px; }
+      .copy-num-btn svg { width: 22px; height: 22px; flex: none; pointer-events: none; }
+
+      /* ---------- Slide-to-confirm ---------- */
+      .slide {
+        position: relative; height: 68px; border-radius: 999px; margin-top: 12px;
+        background: var(--green-soft); border: 2px solid var(--green);
+        overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .slide-fill {
+        position: absolute; top: 0; bottom: 0; inset-inline-start: 0; width: 60px;
+        background: var(--green); opacity: .22; pointer-events: none;
+      }
+      .slide-text {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        padding-inline: 70px 16px; font-size: 20px; font-weight: 900; color: var(--green-dark);
+        text-align: center; pointer-events: none; white-space: nowrap; overflow: hidden;
+      }
+      .slide-handle {
+        position: absolute; top: 4px; inset-inline-start: 4px; z-index: 2;
+        width: 56px; height: 56px; border-radius: 50%;
+        background: var(--green); color: #fff; border: none; padding: 0;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 4px 14px rgba(11, 122, 67, .35); cursor: grab; touch-action: none;
+      }
+      .slide-handle svg { width: 30px; height: 30px; stroke: #fff; pointer-events: none; }
+      .slide-handle:focus-visible { outline: 3px solid var(--green-dark); outline-offset: 2px; }
+      .slide.done { background: var(--green); border-color: var(--green-dark); }
+      .slide.done .slide-text { color: #fff; }
+      .slide.done .slide-fill { opacity: 0; }
+      .slide.busy { opacity: .75; }
+      .loc-btns { margin-bottom: 4px; }
+      .fail-zone { margin-top: 14px; border-top: 1.5px solid var(--line); padding-top: 14px; }
+      .fail-toggle { margin-top: 12px; }
+      .proof-name { font-weight: 700; color: var(--green-dark); margin-top: 8px; word-break: break-word; }
+      .proof-name.err { color: var(--red); }
+      /* File inputs must stay rendered (not display:none): some Android
+         webviews refuse to open the picker for a display:none input. */
+      .file-hidden {
+        position: absolute; width: 1px; height: 1px;
+        opacity: 0; overflow: hidden; pointer-events: none;
+      }
+
+      /* ---------- Account tab ---------- */
+      .acc-card {
+        background: var(--surface); border-radius: 22px; box-shadow: var(--shadow);
+        padding: 20px 18px; margin-bottom: 16px; text-align: center;
+      }
+      .acc-card .avatar, .acc-card .avatar-img { margin: 0 auto 10px; width: 72px; height: 72px; font-size: 32px; }
+      .acc-card .name { font-size: 24px; font-weight: 900; }
+      .acc-card .no { color: var(--muted); font-weight: 600; margin-bottom: 10px; }
+      .acc-zone .btn { margin-top: 10px; }
+
+      /* ---------- Top bar ---------- */
+      .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+      .menu-btn {
+        width: 52px; height: 52px; border-radius: 16px; flex: none;
+        background: var(--surface); border: 1.5px solid var(--line); box-shadow: var(--shadow);
+        display: flex; align-items: center; justify-content: center; padding: 0;
+        color: var(--ink);
+      }
+      .menu-btn svg { width: 27px; height: 27px; stroke: currentColor; pointer-events: none; }
+      .menu-btn:active { background: var(--surface2); }
+      .menu-btn.small-btn { width: 44px; height: 44px; border-radius: 12px; box-shadow: none; }
+      .topbar .top-title { font-size: 23px; font-weight: 900; }
+
+      /* ---------- Side drawer ---------- */
+      .drawer-overlay {
+        position: fixed; inset: 0; z-index: 60;
+        background: rgba(18, 33, 26, .45);
+        opacity: 0; pointer-events: none; transition: opacity .25s ease;
+      }
+      .drawer-overlay.open { opacity: 1; pointer-events: auto; }
+      .drawer {
+        position: fixed; top: 0; bottom: 0; right: 0; z-index: 61;
+        width: min(300px, 84vw);
+        background: var(--surface); box-shadow: -14px 0 34px rgba(18, 33, 26, .18);
+        transform: translateX(105%); transition: transform .28s ease;
+        display: flex; flex-direction: column;
+        padding: calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+        overflow-y: auto;
+      }
+      .drawer.open { transform: translateX(0); }
+      @media (prefers-reduced-motion: reduce) { .drawer, .drawer-overlay { transition: none; } }
+      .drawer-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+      .drawer-head .grow { flex: 1; min-width: 0; }
+      .drawer-head .name { font-size: 21px; font-weight: 900; line-height: 1.3; }
+      .drawer-head .no { color: var(--muted); font-size: 15px; font-weight: 600; }
+      .drawer-nav { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+      .drawer-item {
+        display: flex; align-items: center; gap: 12px; width: 100%;
+        background: none; border: none; border-radius: 14px; padding: 14px 12px;
+        font-size: 19px; font-weight: 800; color: var(--ink); text-align: start;
+      }
+      .drawer-item svg { width: 26px; height: 26px; stroke: currentColor; flex: none; }
+      .drawer-item:active { background: var(--surface2); }
+      .drawer-item.active { background: var(--green-soft); color: var(--green-dark); }
+      .drawer-item .tbadge {
+        margin-inline-start: auto;
+        background: var(--red); color: #fff; border-radius: 999px;
+        min-width: 24px; height: 24px; padding: 0 6px;
+        font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+      }
+
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <!-- ======= Login ======= -->
+      <section id="loginView" class="login-box">
+        <div class="login-card">
+          <div class="login-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
+          </div>
+          <h1>ARJAA AL YAMAMAH</h1>
+          <p class="brand-ar">أرجاء اليمامة — تطبيق المندوب</p>
+          <p class="sub">DRIVER APP</p>
+          <form id="loginForm" autocomplete="on">
+            <div class="field">
+              <label for="email">البريد الإلكتروني</label>
+              <input id="email" type="email" inputmode="email" autocomplete="username" required />
+            </div>
+            <div class="field">
+              <label for="password">كلمة المرور</label>
+              <input id="password" type="password" autocomplete="current-password" required />
+            </div>
+            <div id="loginMsg" class="msg"></div>
+            <button class="btn" id="loginBtn" type="submit">دخول</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ======= App ======= -->
+      <section id="appView" class="hidden">
+
+        <div class="topbar">
+          <button class="menu-btn" id="menuBtn" type="button" aria-label="فتح القائمة">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <span class="top-title" id="topTitle">الطلبات</span>
+        </div>
+
+        <div id="appMsg" class="msg"></div>
+
+        <div id="newAlert" class="new-alert hidden">
+          <div class="t">🔔 وصل طلب جديد: <span id="newAlertNo"></span></div>
+          <div class="btn-row">
+            <button class="btn" id="newAlertGo" type="button">عرض الطلب</button>
+            <button class="btn ghost" id="newAlertHide" type="button">إخفاء</button>
+          </div>
+        </div>
+
+        <div id="locHelp" class="loc-help hidden">
+          <div class="loc-help-title">كيف تفعّل الموقع؟</div>
+          <ol>
+            <li>اسحب الشاشة من الأعلى وشغّل «الموقع».</li>
+            <li>ارجع هنا واضغط «بدء العمل» من جديد.</li>
+            <li>إذا ظهر سؤال عن الإذن، اضغط «سماح».</li>
+            <li>إذا لم يظهر السؤال: افتح إعدادات الهاتف، ثم التطبيقات، ثم أذونات الموقع، واسمح لهذا التطبيق.</li>
+          </ol>
+        </div>
+
+        <!-- Tab: Home -->
+        <div id="tab-home">
+          <div class="driver-card">
+            <div class="driver-top">
+              <img class="avatar-img hidden" id="driverPhoto" alt="صورة المندوب" />
+              <span class="avatar" id="driverAvatar">—</span>
+              <div class="grow">
+                <div class="name" id="driverName">—</div>
+                <div class="no">رقم المندوب: <span id="driverNo">—</span></div>
+              </div>
+              <span class="state-pill" id="onlinePill"><span class="dot"></span><span id="onlineLabel">غير متصل</span></span>
+            </div>
+          </div>
+
+          <button class="btn work-btn" id="workBtn" type="button">بدء العمل</button>
+
+          <div class="stats-grid">
+            <div class="stat-card"><div class="num" id="statToday">0</div><div class="lab">طلبات اليوم</div></div>
+            <div class="stat-card"><div class="num" id="statDoneToday">0</div><div class="lab">مكتملة اليوم</div></div>
+            <div class="stat-card"><div class="num" id="statActive">0</div><div class="lab">حالية الآن</div></div>
+          </div>
+        </div>
+
+        <!-- Tab: Orders -->
+        <div id="tab-orders" class="hidden">
+          <div class="driver-card">
+            <div class="driver-top">
+              <div class="grow">
+                <div class="name">حالة العمل</div>
+                <div class="no">ابدأ العمل لتستقبل الطلبات الجديدة</div>
+              </div>
+              <span class="state-pill" id="ordersPill"><span class="dot"></span><span id="ordersLabel">غير متصل</span></span>
+            </div>
+          </div>
+
+          <button class="btn work-btn" id="workBtn2" type="button">بدء العمل</button>
+
+          <h2 class="sec">طلباتي</h2>
+          <div id="activeList"></div>
+        </div>
+
+        <!-- Tab: Account -->
+        <div id="tab-account" class="hidden">
+          <h2 class="sec">حسابي</h2>
+          <div class="acc-card">
+            <img class="avatar-img hidden" id="accPhoto" alt="صورة المندوب" />
+            <span class="avatar" id="accAvatar">—</span>
+            <div class="name" id="accName">—</div>
+            <div class="no">رقم المندوب: <span id="accNo">—</span></div>
+            <span class="state-pill" id="accPill"><span class="dot"></span><span id="accLabel">غير متصل</span></span>
+          </div>
+          <div class="acc-zone">
+            <button class="btn ghost" id="logoutBtn" type="button">تسجيل الخروج</button>
+            <button class="btn danger hidden" id="endWorkBtn" type="button">إنهاء العمل</button>
+          </div>
+        </div>
+
+        <!-- Side drawer -->
+        <div class="drawer-overlay" id="drawerOverlay"></div>
+        <aside class="drawer" id="drawer" aria-label="قائمة الأقسام">
+          <div class="drawer-head">
+            <img class="avatar-img hidden" id="drawerPhoto" alt="صورة المندوب" />
+            <span class="avatar" id="drawerAvatar">—</span>
+            <div class="grow">
+              <div class="name" id="drawerName">—</div>
+              <div class="no">رقم المندوب: <span id="drawerNo">—</span></div>
+            </div>
+            <button class="menu-btn small-btn" id="drawerClose" type="button" aria-label="إغلاق القائمة">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+          <div>
+            <span class="state-pill" id="drawerPill"><span class="dot"></span><span id="drawerLabel">غير متصل</span></span>
+          </div>
+          <nav class="drawer-nav">
+            <button class="drawer-item" type="button" data-tab="home">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>
+              الرئيسية
+            </button>
+            <button class="drawer-item active" type="button" data-tab="orders">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.6L14 21l-2-1.6L10 21l-2-1.6L6 21z"/><path d="M9 8h6M9 12h6"/></svg>
+              الطلبات
+              <span class="tbadge hidden" id="ordersBadge"></span>
+            </button>
+            <button class="drawer-item" type="button" data-tab="account">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5.4 8-5.4s6.5 1.8 8 5.4"/></svg>
+              حسابي
+            </button>
+          </nav>
+        </aside>
+      </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+      var SUPABASE_URL = "https://dozngeuwfpoxfjfpnhgn.supabase.co";
+      var SUPABASE_KEY = "sb_publishable_QN1lXAAclQ4uhxvnaYy4jg_6UrwuTyA";
+      var sb = null;
+      try {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      } catch (e) {
+        sb = null;
+      }
+
+      var $ = function (s) { return document.querySelector(s); };
+
+      var state = {
+        user: null,
+        profile: null,
+        driver: null,
+        orders: [],
+        ordersSig: "",
+        watchId: null,
+        locTimer: null,
+        lastPos: null,
+        locWarned: false,
+        tab: "orders",
+        failOpen: {},
+        proofBusy: {},
+        knownIds: null
+      };
+
+      var STATUS_LABELS = {
+        new: "جديد",
+        assigned: "طلب جديد",
+        accepted: "طلب جديد",
+        en_route_pickup: "في الطريق للمطبخ",
+        picked_up: "تم الاستلام",
+        en_route_delivery: "في الطريق للعميل",
+        arrived: "وصلت للعميل",
+        delivered: "تم التسليم",
+        failed: "تعذر التسليم",
+        cancelled: "ملغي"
+      };
+
+      var NEXT_STEP = {
+        assigned: { label: "التوجه للمطبخ", to: "en_route_pickup" },
+        accepted: { label: "التوجه للمطبخ", to: "en_route_pickup" },
+        en_route_pickup: { label: "استلام الطلب", to: "picked_up" },
+        picked_up: { label: "التوجه للعميل", to: "en_route_delivery" },
+        en_route_delivery: { label: "تأكيد الوصول", to: "arrived" }
+      };
+
+      var SLIDE_LABELS = {
+        assigned: "اسحب للتوجه للمطبخ",
+        accepted: "اسحب للتوجه للمطبخ",
+        en_route_pickup: "اسحب لتسلم الطلب",
+        picked_up: "اسحب للتوجه للعميل",
+        en_route_delivery: "اسحب لتأكيد الوصول",
+        arrived: "اسحب لتسليم الطلب"
+      };
+
+      var DONE_STATUSES = ["delivered", "failed", "cancelled"];
+
+      var STAGE_LABELS = ["توجه للمطبخ", "تسلم", "توجه للعميل", "وصول", "تسليم"];
+      var STAGE_INDEX = {
+        new: 0,
+        assigned: 0,
+        accepted: 0,
+        en_route_pickup: 1,
+        picked_up: 2,
+        en_route_delivery: 2,
+        arrived: 3,
+        delivered: 4
+      };
+
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      function showMsg(el, text, ok) {
+        el.textContent = text || "";
+        el.className = "msg" + (text ? (ok ? " ok" : " err") : "");
+      }
+
+      function appError(text) { showMsg($("#appMsg"), text, false); }
+      function appOk(text) { showMsg($("#appMsg"), text, true); }
+
+      function isDone(o) { return DONE_STATUSES.indexOf(o.status) >= 0; }
+
+      function fmtTime(iso) {
+        if (!iso) return "";
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return "";
+        try {
+          return d.toLocaleString("ar", { day: "numeric", month: "numeric", hour: "numeric", minute: "2-digit" });
+        } catch (e) {
+          return d.toLocaleString();
+        }
+      }
+
+      function sameDay(iso, ref) {
+        if (!iso) return false;
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return false;
+        return d.getFullYear() === ref.getFullYear() && d.getMonth() === ref.getMonth() && d.getDate() === ref.getDate();
+      }
+
+      /* Normalize any stored phone to plain Latin digits.
+         Handles Arabic-Indic digits, spaces, dashes, parentheses,
+         a leading + and the 00 international prefix — all of which
+         break tel: links when left in the raw value. */
+      function phoneDigits(phone) {
+        var s = String(phone == null ? "" : phone)
+          .replace(/[٠-٩]/g, function (c) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(c)); })
+          .replace(/[۰-۹]/g, function (c) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(c)); })
+          .replace(/\D/g, "");
+        if (s.indexOf("00") === 0) s = s.slice(2);
+        return s;
+      }
+
+      /* Saudi numbers: local 05xxxxxxxx (10 digits) and bare
+         5xxxxxxxx (9 digits) both become international 9665xxxxxxxx. */
+      function intlDigits(phone) {
+        var d = phoneDigits(phone);
+        if (!d) return "";
+        if (d.length === 10 && d.charAt(0) === "0") return "966" + d.slice(1);
+        if (d.length === 9 && d.charAt(0) === "5") return "966" + d;
+        return d;
+      }
+
+      /* tel: must never carry the raw stored value: spaces or a
+         local-only format fail on some Android dialers. Saudi
+         numbers dial as +9665xxxxxxxx; anything else dials as
+         +<digits> when it looks international, else as stored. */
+      function telLink(phone) {
+        var raw = phoneDigits(phone);
+        if (!raw) return null;
+        var d = intlDigits(phone);
+        if (d.indexOf("966") === 0 && d.length === 12) return "tel:+" + d;
+        if (raw.length === 10 && raw.charAt(0) === "0") return "tel:" + raw;
+        if (d !== raw) return "tel:+" + d;
+        return "tel:" + raw;
+      }
+
+      function locationUrl(addr) {
+        if (!addr) return null;
+        var a = String(addr).trim();
+        if (/^https?:\/\//i.test(a)) return a;
+        return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(a);
+      }
+
+      /* ================= Tabs ================= */
+
+      var TABS = ["home", "orders", "account"];
+      var TAB_TITLES = { home: "الرئيسية", orders: "الطلبات", account: "حسابي" };
+
+      function openDrawer() {
+        $("#drawer").classList.add("open");
+        $("#drawerOverlay").classList.add("open");
+      }
+
+      function closeDrawer() {
+        $("#drawer").classList.remove("open");
+        $("#drawerOverlay").classList.remove("open");
+      }
+
+      function showTab(name) {
+        state.tab = name;
+        TABS.forEach(function (t) {
+          $("#tab-" + t).classList.toggle("hidden", t !== name);
+        });
+        document.querySelectorAll(".drawer-item").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-tab") === name);
+        });
+        var title = $("#topTitle");
+        if (title) title.textContent = TAB_TITLES[name] || "";
+        closeDrawer();
+        window.scrollTo(0, 0);
+      }
+
+      document.querySelectorAll(".drawer-item").forEach(function (b) {
+        b.addEventListener("click", function () { showTab(b.getAttribute("data-tab")); });
+      });
+      $("#menuBtn").addEventListener("click", openDrawer);
+      $("#drawerClose").addEventListener("click", closeDrawer);
+      $("#drawerOverlay").addEventListener("click", closeDrawer);
+
+      /* ================= Auth ================= */
+
+      function showLogin() {
+        stopTracking();
+        $("#appView").classList.add("hidden");
+        $("#loginView").classList.remove("hidden");
+      }
+
+      function showApp() {
+        $("#loginView").classList.add("hidden");
+        $("#appView").classList.remove("hidden");
+      }
+
+      $("#loginForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!sb) { showMsg($("#loginMsg"), "تعذر الاتصال. تحقق من الإنترنت وحاول مرة أخرى", false); return; }
+        var btn = $("#loginBtn");
+        btn.disabled = true;
+        showMsg($("#loginMsg"), "", false);
+        sb.auth.signInWithPassword({
+          email: $("#email").value.trim(),
+          password: $("#password").value
+        }).then(function (res) {
+          btn.disabled = false;
+          if (res.error) {
+            showMsg($("#loginMsg"), "تعذر الدخول. تأكد من البريد وكلمة المرور", false);
+            return;
+          }
+          boot(res.data.user);
+        }).catch(function () {
+          btn.disabled = false;
+          showMsg($("#loginMsg"), "تعذر الدخول. حاول مرة أخرى", false);
+        });
+      });
+
+      function setAvatar(imgId, letterId, photoUrl, name) {
+        var img = $(imgId), letter = $(letterId);
+        if (photoUrl) {
+          img.src = photoUrl;
+          img.classList.remove("hidden");
+          letter.classList.add("hidden");
+        } else {
+          img.classList.add("hidden");
+          letter.classList.remove("hidden");
+          letter.textContent = (name || "—").charAt(0);
+        }
+      }
+
+      function boot(user) {
+        state.user = user;
+        sb.from("profiles").select("id, role, full_name, is_active")
+          .eq("id", user.id).single()
+          .then(function (res) {
+            var p = res.data;
+            if (res.error || !p || p.role !== "driver" || p.is_active !== true) {
+              sb.auth.signOut().then(function () {
+                showLogin();
+                showMsg($("#loginMsg"), "هذا الحساب ليس حساب مندوب", false);
+              });
+              return;
+            }
+            state.profile = p;
+            return sb.from("drivers").select("id, driver_no, is_online, photo_url, vehicle, monthly_salary")
+              .eq("profile_id", user.id).single();
+          })
+          .then(function (res) {
+            if (!res) return;
+            if (res.error || !res.data) {
+              sb.auth.signOut().then(function () {
+                showLogin();
+                showMsg($("#loginMsg"), "هذا الحساب ليس حساب مندوب", false);
+              });
+              return;
+            }
+            state.driver = res.data;
+            var nm = state.profile.full_name || "مندوب";
+            $("#driverName").textContent = nm;
+            $("#driverNo").textContent = state.driver.driver_no || "—";
+            $("#accName").textContent = nm;
+            $("#accNo").textContent = state.driver.driver_no || "—";
+            $("#drawerName").textContent = nm;
+            $("#drawerNo").textContent = state.driver.driver_no || "—";
+            setAvatar("#driverPhoto", "#driverAvatar", state.driver.photo_url, nm);
+            setAvatar("#accPhoto", "#accAvatar", state.driver.photo_url, nm);
+            setAvatar("#drawerPhoto", "#drawerAvatar", state.driver.photo_url, nm);
+            showApp();
+            showTab("orders");
+            renderWorkState();
+            loadOrders();
+            if (state.driver.is_online) { startTracking(false); }
+          })
+          .catch(function () {
+            showLogin();
+            showMsg($("#loginMsg"), "تعذر تحميل بيانات الحساب", false);
+          });
+      }
+
+      /* ================= Work / location ================= */
+
+      function setWorkBtnsDisabled(dis) {
+        document.querySelectorAll(".work-btn").forEach(function (b) { b.disabled = dis; });
+      }
+
+      function renderWorkState() {
+        var on = !!(state.driver && state.driver.is_online);
+        var pill = $("#onlinePill");
+        pill.className = "state-pill" + (on ? " on" : "");
+        $("#onlineLabel").textContent = on ? "متصل" : "غير متصل";
+        var apill = $("#accPill");
+        apill.className = "state-pill" + (on ? " on" : "");
+        $("#accLabel").textContent = on ? "متصل" : "غير متصل";
+        var opill = $("#ordersPill");
+        opill.className = "state-pill" + (on ? " on" : "");
+        $("#ordersLabel").textContent = on ? "متصل" : "غير متصل";
+        var dpill = $("#drawerPill");
+        dpill.className = "state-pill" + (on ? " on" : "");
+        $("#drawerLabel").textContent = on ? "متصل" : "غير متصل";
+        document.querySelectorAll(".work-btn").forEach(function (wb) {
+          wb.textContent = on ? "إنهاء العمل" : "بدء العمل";
+          wb.className = "btn work-btn" + (on ? " off-state" : "");
+        });
+        $("#endWorkBtn").classList.toggle("hidden", !on);
+      }
+
+      function showLocHelp() { $("#locHelp").classList.remove("hidden"); }
+      function hideLocHelp() { $("#locHelp").classList.add("hidden"); }
+
+      function goOnline(btn, withFix) {
+        sb.rpc("driver_set_online", { p_online: true }).then(function (res) {
+          setWorkBtnsDisabled(false);
+          if (res.error) { appError("تعذر بدء العمل"); return; }
+          state.driver.is_online = true;
+          state.locWarned = false;
+          renderWorkState();
+          hideLocHelp();
+          appOk(withFix ? "بدأ العمل" : "بدأ العمل — جارٍ تحديد موقعك وسيظهر للمشرف عند توفره");
+          startTracking(true);
+          if (withFix) sendLocation();
+        });
+      }
+
+      function startWork() {
+        if (!("geolocation" in navigator)) {
+          appError("هذا المتصفح لا يدعم تحديد الموقع");
+          showLocHelp();
+          return;
+        }
+        var btn = $("#workBtn");
+        setWorkBtnsDisabled(true);
+        hideLocHelp();
+        showMsg($("#appMsg"), "", false);
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            state.lastPos = pos;
+            goOnline(btn, true);
+          },
+          function (err) {
+            if (err && err.code === 1) {
+              setWorkBtnsDisabled(false);
+              appError("الموقع غير مسموح. فعّله ثم اضغط «بدء العمل» من جديد");
+              showLocHelp();
+            } else {
+              goOnline(btn, false);
+            }
+          },
+          { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+        );
+      }
+
+      function startTracking(withFirstSend) {
+        if (state.watchId !== null || !("geolocation" in navigator)) return;
+        state.watchId = navigator.geolocation.watchPosition(
+          function (pos) { state.lastPos = pos; },
+          function (err) {
+            if (err && err.code === 1 && state.driver && state.driver.is_online && !state.locWarned) {
+              state.locWarned = true;
+              appError("إذن الموقع متوقف — موقعك لا يصل للمشرف");
+              showLocHelp();
+            }
+          },
+          { enableHighAccuracy: true, maximumAge: 10000 }
+        );
+        state.locTimer = setInterval(sendLocation, 25000);
+        if (withFirstSend) sendLocation();
+      }
+
+      function sendLocation() {
+        if (!state.lastPos || !state.driver) return;
+        sb.from("driver_locations").insert({
+          driver_id: state.driver.id,
+          lat: state.lastPos.coords.latitude,
+          lng: state.lastPos.coords.longitude,
+          accuracy: state.lastPos.coords.accuracy || null
+        }).then(function () {});
+      }
+
+      function stopTracking() {
+        if (state.watchId !== null) {
+          navigator.geolocation.clearWatch(state.watchId);
+          state.watchId = null;
+        }
+        if (state.locTimer) { clearInterval(state.locTimer); state.locTimer = null; }
+        state.lastPos = null;
+      }
+
+      function endWork(done) {
+        stopTracking();
+        hideLocHelp();
+        sb.rpc("driver_set_online", { p_online: false }).then(function () {
+          if (state.driver) state.driver.is_online = false;
+          renderWorkState();
+          if (done) done();
+        });
+      }
+
+      function toggleWork() {
+        if (state.driver && state.driver.is_online) {
+          endWork(function () { appOk("انتهى العمل"); });
+        } else {
+          startWork();
+        }
+      }
+
+      $("#workBtn").addEventListener("click", toggleWork);
+      $("#workBtn2").addEventListener("click", toggleWork);
+
+      $("#endWorkBtn").addEventListener("click", function () {
+        endWork(function () { appOk("انتهى العمل"); });
+      });
+
+      $("#logoutBtn").addEventListener("click", function () {
+        var finish = function () {
+          sb.auth.signOut().then(function () {
+            state.user = null; state.profile = null; state.driver = null;
+            state.orders = []; state.ordersSig = ""; state.knownIds = null;
+            showLogin();
+          });
+        };
+        if (state.driver && state.driver.is_online) { endWork(finish); }
+        else { stopTracking(); finish(); }
+      });
+
+      /* ================= Orders ================= */
+
+      function loadOrders() {
+        if (!state.driver) return;
+        sb.rpc("get_my_orders").then(function (res) {
+          if (res.error) { appError("تعذر تحميل الطلبات"); return; }
+          var fresh = res.data || [];
+          detectNewOrders(fresh);
+          state.orders = fresh;
+          renderAll();
+        });
+      }
+
+      setInterval(function () {
+        if (state.driver && !document.hidden) loadOrders();
+      }, 20000);
+
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && state.driver) loadOrders();
+      });
+
+      function detectNewOrders(fresh) {
+        var ids = {};
+        fresh.forEach(function (o) { ids[o.id] = true; });
+        if (state.knownIds) {
+          var newActive = fresh.filter(function (o) {
+            return !state.knownIds[o.id] && !isDone(o);
+          });
+          if (newActive.length) {
+            $("#newAlertNo").textContent = "طلب #" + (newActive[0].order_no || "");
+            $("#newAlert").classList.remove("hidden");
+            try { if (navigator.vibrate) navigator.vibrate(200); } catch (e) {}
+          }
+        }
+        state.knownIds = ids;
+      }
+
+      $("#newAlertHide").addEventListener("click", function () {
+        $("#newAlert").classList.add("hidden");
+      });
+      $("#newAlertGo").addEventListener("click", function () {
+        $("#newAlert").classList.add("hidden");
+        showTab("orders");
+      });
+
+      function renderAll() {
+        renderOrders();
+        renderHome();
+      }
+
+      function badgeCls(o) {
+        if (o.status === "delivered") return "done";
+        if (o.status === "failed" || o.status === "cancelled") return "bad";
+        if (o.status === "assigned" || o.status === "accepted" || o.status === "new") return "";
+        return "info";
+      }
+
+      function row(k, v) {
+        if (v === null || v === undefined || v === "") return "";
+        return '<div class="r"><span class="k">' + esc(k) + '</span><span class="v">' + esc(v) + "</span></div>";
+      }
+
+      function stepsHtml(o) {
+        var cur = STAGE_INDEX[o.status];
+        if (cur === undefined) return "";
+        var h = '<div class="steps">';
+        STAGE_LABELS.forEach(function (lab, i) {
+          var cls = i < cur ? "done" : (i === cur ? "current" : "");
+          var inner = i < cur ? "✓" : String(i + 1);
+          h += '<div class="step ' + cls + '"><span class="sdot">' + inner + '</span><span class="slab">' + lab + "</span></div>";
+        });
+        h += "</div>";
+        return h;
+      }
+
+      var CALL_SVG = '<svg viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+
+      var COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+
+      var WA_SVG = '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
+
+      /* Customer phone: shown only after arrival (status "arrived"). */
+      function phoneRowHtml(o) {
+        if (!o.customer_phone) return "";
+        var tel = telLink(o.customer_phone);
+        var display = esc(o.customer_phone);
+        var intl = intlDigits(o.customer_phone);
+        var copyNum = intl ? "+" + intl : phoneDigits(o.customer_phone);
+        /* Call targets are real tel: anchors with target="_blank" so
+           the link leaves the app frame and reaches the phone
+           system. The capture-phase handler below only stops
+           propagation so no card/slide handler can swallow the tap;
+           the anchor's own tel: navigation does the rest. */
+        var callAttrs = tel ? ' href="' + esc(tel) + '" target="_blank" rel="noopener" data-phone-action="call"' : "";
+        var h = '<div class="phone-row">';
+        if (tel) {
+          h += '<a class="num num-link"' + callAttrs + ' aria-label="اتصال بالعميل">' + display + "</a>";
+        } else {
+          h += '<span class="num">' + display + "</span>";
+        }
+        h += '<span class="phone-actions">';
+        if (tel) {
+          h += '<a class="icon-btn call"' + callAttrs + ' aria-label="اتصال بالعميل">' + CALL_SVG + "</a>";
+        }
+        if (intl) {
+          h += '<a class="icon-btn whatsapp" href="https://wa.me/' + esc(intl) + '" target="_top" rel="external noopener" aria-label="واتساب العميل">' + WA_SVG + "</a>";
+        }
+        h += "</span></div>";
+        if (tel) {
+          h += '<div class="btn-row phone-big-row">';
+          h += '<a class="btn call-big"' + callAttrs + ">" + CALL_SVG + "اتصال بالعميل</a>";
+          h += "</div>";
+        }
+        if (copyNum) {
+          h += '<button type="button" class="btn ghost small copy-num-btn" data-phone-action="copy" data-copy="' + esc(copyNum) + '">' + COPY_SVG + "نسخ الرقم</button>";
+        }
+        return h;
+      }
+
+      /* Phone actions: one capture-phase delegated handler, so no
+         card/slide handler can intercept or swallow the tap. */
+      function copyPhoneNumber(num) {
+        var done = function () { appOk("تم نسخ الرقم"); };
+        var fallback = function () {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = num;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            done();
+          } catch (e) {
+            appError("تعذر نسخ الرقم: " + num);
+          }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(num).then(done).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      document.addEventListener("click", function (e) {
+        var t = (e.target && e.target.closest) ? e.target.closest("[data-phone-action]") : null;
+        if (!t) return;
+        var act = t.getAttribute("data-phone-action");
+        if (act === "call") {
+          /* Do NOT preventDefault: the anchor's own tel: navigation
+             with target="_blank" must run so it escapes the app frame
+             to the phone system. Only stop propagation so card and
+             slide handlers cannot swallow the tap. No programmatic
+             navigation of any kind here. */
+          e.stopPropagation();
+          if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        if (act === "copy") {
+          var num = t.getAttribute("data-copy");
+          if (num) copyPhoneNumber(num);
+        }
+      }, true);
+
+      function slideHtml(o, act, to) {
+        var label = SLIDE_LABELS[o.status] || "اسحب للمتابعة";
+        return '<div class="slide" data-act="' + act + '"' + (to ? ' data-to="' + to + '"' : "") +
+          ' role="button" aria-label="' + esc(label) + '">' +
+          '<div class="slide-fill"></div>' +
+          '<div class="slide-text">' + esc(label) + "</div>" +
+          '<button class="slide-handle" type="button" tabindex="0" aria-label="' + esc(label) + '">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 7l-5 5 5 5"/><path d="M19 7l-5 5 5 5"/></svg>' +
+          "</button></div>";
+      }
+
+      function actionZoneHtml(o, proofId) {
+        var h = "";
+        var step = NEXT_STEP[o.status];
+        if (step) {
+          h += slideHtml(o, "slide", step.to);
+        }
+        if (o.status === "arrived") {
+          /* No separate camera button: completing the slide opens the
+             picker directly from the slide handler (see slide-proof). */
+          h += slideHtml(o, "slide-proof", null);
+          h += '<input class="file-hidden" id="' + proofId + '" type="file" accept="image/*" capture="environment" data-act="proof" />';
+          h += '<div class="proof-name" data-proof-name></div>';
+        }
+        if (!isDone(o)) {
+          if (state.failOpen[o.id]) {
+            h += '<div class="fail-zone"><div class="field"><label>سبب تعذر التسليم</label>' +
+              '<textarea data-fail-reason placeholder="اكتب السبب"></textarea></div>' +
+              '<div class="btn-row"><button class="btn danger" type="button" data-act="fail-confirm">تأكيد التعذر</button>' +
+              '<button class="btn ghost" type="button" data-act="fail-cancel">إلغاء</button></div></div>';
+          } else {
+            h += '<button class="btn soft-danger small fail-toggle" type="button" data-act="fail-open">تعذر التسليم</button>';
+          }
+        }
+        return h;
+      }
+
+      function orderCard(o) {
+        var h = "";
+        h += '<article class="card" data-oid="' + esc(o.id) + '">';
+        h += '<div class="card-head"><span class="ono">طلب #' + esc(o.order_no) + "</span>" +
+          (o.created_at ? '<span class="otime">' + esc(fmtTime(o.created_at)) + "</span>" : "") +
+          '<span class="badge ' + badgeCls(o) + '">' + esc(STATUS_LABELS[o.status] || o.status) + "</span></div>";
+        h += stepsHtml(o);
+        h += '<div class="rows">';
+        h += row("المطبخ", o.kitchen_name);
+        h += row("الوجبات", o.meals_count);
+        h += row("الحي", o.zone_name);
+        if (o.customer_name) h += row("العميل", o.customer_name);
+        if (o.created_at) h += row("الوقت", fmtTime(o.created_at));
+        h += "</div>";
+
+        var pu = locationUrl(o.pickup_address);
+        var du = locationUrl(o.delivery_address);
+        if (pu || du) {
+          h += '<div class="btn-row loc-btns">';
+          if (pu) h += '<a class="btn blue small" target="_blank" rel="noopener" href="' + esc(pu) + '">فتح موقع الاستلام</a>';
+          if (du) h += '<a class="btn blue small" target="_blank" rel="noopener" href="' + esc(du) + '">فتح موقع التسليم</a>';
+          h += "</div>";
+        }
+
+        if (o.status === "arrived") {
+          h += phoneRowHtml(o);
+        }
+
+        h += actionZoneHtml(o, "proof-" + o.id);
+        h += "</article>";
+        return h;
+      }
+
+      function renderOrders() {
+        var sig = JSON.stringify(state.orders) + "|" + JSON.stringify(state.failOpen);
+        if (sig === state.ordersSig) return;
+        state.ordersSig = sig;
+
+        var active = state.orders.filter(function (o) { return !isDone(o); });
+
+        var badge = $("#ordersBadge");
+        if (active.length) {
+          badge.textContent = active.length;
+          badge.classList.remove("hidden");
+        } else {
+          badge.classList.add("hidden");
+        }
+
+        var list = $("#activeList");
+        if (!active.length) {
+          list.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.6L14 21l-2-1.6L10 21l-2-1.6L6 21z"/><path d="M9 8h6M9 12h6"/></svg>لا توجد طلبات الآن</div>';
+        } else {
+          list.innerHTML = active.map(orderCard).join("");
+        }
+        bindCards(list);
+      }
+
+      /* ================= Home ================= */
+
+      function renderHome() {
+        var now = new Date();
+        var active = state.orders.filter(function (o) { return !isDone(o); });
+        var todayOrders = state.orders.filter(function (o) { return sameDay(o.created_at, now); });
+        var doneToday = todayOrders.filter(function (o) { return o.status === "delivered"; });
+        $("#statToday").textContent = todayOrders.length;
+        $("#statDoneToday").textContent = doneToday.length;
+        $("#statActive").textContent = active.length;
+      }
+
+      /* ================= Card actions ================= */
+
+      function slideIsLocked(slide) {
+        return !!(slide && slide.getAttribute("data-locked"));
+      }
+
+      function resetSlide(slide) {
+        if (!slide) return;
+        slide.classList.remove("done", "busy");
+        slide.removeAttribute("data-locked");
+        var handle = slide.querySelector(".slide-handle");
+        var fill = slide.querySelector(".slide-fill");
+        if (handle) { handle.style.transition = "transform .25s ease"; handle.style.transform = "translateX(0px)"; }
+        if (fill) { fill.style.transition = "width .25s ease"; fill.style.width = "60px"; }
+      }
+
+      function initSlide(slide, onComplete) {
+        var handle = slide.querySelector(".slide-handle");
+        var fill = slide.querySelector(".slide-fill");
+        if (!handle) return;
+        var dragging = false, startX = 0, travel = 0, maxTravel = 0, fired = false;
+
+        function apply(t, animate) {
+          handle.style.transition = animate ? "transform .25s ease" : "none";
+          fill.style.transition = animate ? "width .25s ease" : "none";
+          /* RTL: handle starts at the right (inline-start) and is dragged leftwards */
+          handle.style.transform = "translateX(" + (-t) + "px)";
+          fill.style.width = (60 + t) + "px";
+        }
+        function finish(complete) {
+          dragging = false;
+          if (complete && !fired) {
+            fired = true;
+            slide.setAttribute("data-locked", "1");
+            slide.classList.add("done");
+            apply(maxTravel, true);
+            onComplete(function () { fired = false; resetSlide(slide); });
+          } else {
+            apply(0, true);
+          }
+        }
+        function posFromEvent(e) { return e.clientX; }
+
+        slide.addEventListener("pointerdown", function (e) {
+          if (fired || slide.getAttribute("data-locked")) return;
+          if (e.target.closest("a,button.btn,input,textarea")) return;
+          dragging = true;
+          fired = false;
+          startX = posFromEvent(e);
+          travel = 0;
+          maxTravel = Math.max(0, slide.clientWidth - handle.offsetWidth - 8);
+          try { slide.setPointerCapture(e.pointerId); } catch (err) {}
+          e.preventDefault();
+        });
+        slide.addEventListener("pointermove", function (e) {
+          if (!dragging) return;
+          travel = startX - posFromEvent(e);
+          if (travel < 0) travel = 0;
+          if (travel > maxTravel) travel = maxTravel;
+          apply(travel, false);
+        });
+        slide.addEventListener("pointerup", function () {
+          if (!dragging) return;
+          finish(maxTravel > 0 && travel >= maxTravel * 0.9);
+        });
+        slide.addEventListener("pointercancel", function () {
+          if (!dragging) return;
+          dragging = false;
+          apply(0, true);
+        });
+        handle.addEventListener("keydown", function (e) {
+          if (fired || slide.getAttribute("data-locked")) return;
+          if (e.key === "Enter" || e.key === " " || e.key === "ArrowLeft") {
+            e.preventDefault();
+            maxTravel = Math.max(0, slide.clientWidth - handle.offsetWidth - 8);
+            finish(true);
+          }
+        });
+        handle.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); });
+      }
+
+      function bindCards(list) {
+        list.querySelectorAll("[data-act]").forEach(function (el) {
+          var card = el.closest("[data-oid]");
+          var oid = card ? card.getAttribute("data-oid") : null;
+          var act = el.getAttribute("data-act");
+          if (act === "proof") {
+            el.addEventListener("change", function () {
+              if (el.files && el.files[0]) uploadProof(oid, el.files[0], card);
+            });
+            el.addEventListener("cancel", function () {
+              if (card) {
+                card.querySelectorAll('.slide[data-act="slide-proof"]').forEach(resetSlide);
+                var nameEl = card.querySelector("[data-proof-name]");
+                if (nameEl && !state.proofBusy[oid]) {
+                  nameEl.textContent = "أُلغي اختيار الصورة — اسحب الشريط مرة أخرى للتسليم";
+                  nameEl.classList.remove("err");
+                }
+              }
+            });
+          } else if (act === "slide") {
+            initSlide(el, function (reset) {
+              var to = el.getAttribute("data-to");
+              el.classList.add("busy");
+              updateStatus(oid, to, null, null, function (ok) {
+                if (ok) { loadOrders(); }
+                else { reset(); }
+              });
+            });
+          } else if (act === "slide-proof") {
+            initSlide(el, function (reset) {
+              if (state.proofBusy[oid]) { reset(); return; }
+              var input = card ? card.querySelector('[data-act="proof"]') : null;
+              if (!input) { reset(); return; }
+              var nameEl = card ? card.querySelector("[data-proof-name]") : null;
+              if (nameEl) {
+                nameEl.textContent = "اختر صورة الإثبات من الكاميرا أو المعرض ليتم التسليم";
+                nameEl.classList.remove("err");
+              }
+              input.value = "";
+              input.click();
+              /* Stay locked in the completed state until a photo is picked
+                 (re-render after upload) or the picker is cancelled (reset above).
+                 Fallback: if the picker closes with no photo chosen, unlock. */
+              var onFocus = function () {
+                window.removeEventListener("focus", onFocus);
+                setTimeout(function () {
+                  if ((!input.files || !input.files.length) && !state.proofBusy[oid]) {
+                    reset();
+                    if (nameEl) {
+                      nameEl.textContent = "أُلغي اختيار الصورة — اسحب الشريط مرة أخرى للتسليم";
+                      nameEl.classList.remove("err");
+                    }
+                  }
+                }, 400);
+              };
+              window.addEventListener("focus", onFocus);
+              /* Safety net: if the picker never opened (blocked programmatic
+                 click), no focus event ever fires and the slide would stay
+                 locked green forever. Unlock it so the driver can slide again. */
+              setTimeout(function () {
+                if ((!input.files || !input.files.length) && !state.proofBusy[oid] &&
+                    slideIsLocked(el)) {
+                  reset();
+                  if (nameEl) nameEl.textContent = "لم تفتح الكاميرا — اسحب الشريط مرة أخرى وحاول مجدداً";
+                }
+              }, 6000);
+            });
+          } else {
+            el.addEventListener("click", function () { onCardAction(act, el, oid, card); });
+          }
+        });
+      }
+
+      function onCardAction(act, el, oid, card) {
+        if (act === "fail-open") {
+          state.failOpen[oid] = true;
+          state.ordersSig = "";
+          renderOrders();
+        } else if (act === "fail-cancel") {
+          delete state.failOpen[oid];
+          state.ordersSig = "";
+          renderOrders();
+        } else if (act === "fail-confirm") {
+          var ta = card.querySelector("[data-fail-reason]");
+          var reason = ta ? ta.value.trim() : "";
+          if (!reason) { appError("اكتب سبب تعذر التسليم"); return; }
+          el.disabled = true;
+          updateStatus(oid, "failed", reason, null, function (ok) {
+            el.disabled = false;
+            if (ok) { delete state.failOpen[oid]; loadOrders(); }
+          });
+        }
+      }
+
+      function updateStatus(oid, to, note, proofPath, done) {
+        sb.rpc("driver_update_status", {
+          p_order_id: oid,
+          p_new_status: to,
+          p_note: note || null,
+          p_proof_path: proofPath || null
+        }).then(function (res) {
+          if (res.error) {
+            appError("تعذر تحديث حالة الطلب");
+            done(false);
+            return;
+          }
+          appOk("تم تحديث الطلب");
+          done(true);
+        }).catch(function () {
+          appError("تعذر تحديث حالة الطلب");
+          done(false);
+        });
+      }
+
+      function proofFail(card, nameEl, msg) {
+        /* Report the failure inside the card itself and unlock the
+           slide so the driver can retry. */
+        if (nameEl) {
+          nameEl.textContent = msg;
+          nameEl.classList.add("err");
+        }
+        if (card) card.querySelectorAll('.slide[data-act="slide-proof"]').forEach(resetSlide);
+        appError(msg);
+      }
+
+      /* Shrink the camera photo before upload: full-resolution phone
+         photos are several MB and their upload often dies on mobile
+         connections. Cap the longest side at 1280px and re-encode as
+         JPEG quality 0.8 (typically a few hundred KB). Any failure
+         falls back to the original file so delivery is never blocked
+         by the compressor itself. */
+      function compressImage(file) {
+        return new Promise(function (resolve) {
+          var url;
+          try { url = URL.createObjectURL(file); }
+          catch (e) { resolve(file); return; }
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var w = img.naturalWidth, h = img.naturalHeight;
+              if (!w || !h || !document.createElement("canvas").getContext) {
+                URL.revokeObjectURL(url);
+                resolve(file);
+                return;
+              }
+              var scale = Math.min(1, 1280 / Math.max(w, h));
+              var canvas = document.createElement("canvas");
+              canvas.width = Math.max(1, Math.round(w * scale));
+              canvas.height = Math.max(1, Math.round(h * scale));
+              var ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              URL.revokeObjectURL(url);
+              if (canvas.toBlob) {
+                canvas.toBlob(function (blob) { resolve(blob || file); }, "image/jpeg", 0.8);
+              } else {
+                resolve(file);
+              }
+            } catch (e) {
+              try { URL.revokeObjectURL(url); } catch (err) {}
+              resolve(file);
+            }
+          };
+          img.onerror = function () {
+            try { URL.revokeObjectURL(url); } catch (e) {}
+            resolve(file);
+          };
+          img.src = url;
+        });
+      }
+
+      function shortErr(err) {
+        var m = "";
+        if (err) m = err.message || err.error_description || err.error || String(err);
+        m = String(m || "").replace(/\s+/g, " ").trim();
+        if (m.length > 110) m = m.slice(0, 110) + "…";
+        return m;
+      }
+
+      function tryUpload(path, blob) {
+        return sb.storage.from("proofs").upload(path, blob, { contentType: "image/jpeg" })
+          .then(function (res) { return res; })
+          .catch(function (err) { return { error: err }; });
+      }
+
+      function uploadProof(oid, file, card) {
+        if (state.proofBusy[oid]) return;
+        state.proofBusy[oid] = true;
+        var nameEl = card ? card.querySelector("[data-proof-name]") : null;
+        if (nameEl) {
+          nameEl.textContent = "جارٍ تجهيز الصورة ورفعها…";
+          nameEl.classList.remove("err");
+        }
+        compressImage(file).then(function (blob) {
+          /* Path format required by the storage policy: {order_id}/{timestamp}.jpg */
+          var path = oid + "/" + Date.now() + ".jpg";
+          return tryUpload(path, blob).then(function (res) {
+            if (!res.error) return { res: res, path: path };
+            /* One automatic retry (fresh path) before giving up. */
+            if (nameEl) nameEl.textContent = "جارٍ إعادة محاولة الرفع…";
+            return new Promise(function (r) { setTimeout(r, 1200); }).then(function () {
+              var path2 = oid + "/" + Date.now() + ".jpg";
+              return tryUpload(path2, blob).then(function (res2) {
+                return { res: res2, path: path2 };
+              });
+            });
+          });
+        }).then(function (out) {
+          if (out.res.error) {
+            state.proofBusy[oid] = false;
+            var detail = shortErr(out.res.error);
+            proofFail(card, nameEl, "تعذر رفع صورة الإثبات" + (detail ? ": " + detail : "") + " — اسحب الشريط وحاول مرة أخرى");
+            return;
+          }
+          updateStatus(oid, "delivered", null, out.path, function (ok) {
+            state.proofBusy[oid] = false;
+            if (ok) loadOrders();
+            else proofFail(card, nameEl, "تم رفع الصورة لكن تعذر تأكيد التسليم — اسحب الشريط وحاول مرة أخرى");
+          });
+        }).catch(function (err) {
+          state.proofBusy[oid] = false;
+          var detail = shortErr(err);
+          proofFail(card, nameEl, "تعذر رفع صورة الإثبات" + (detail ? ": " + detail : "") + " — اسحب الشريط وحاول مرة أخرى");
+        });
+      }
+
+      /* ================= Init ================= */
+
+      if (!sb) {
+        showMsg($("#loginMsg"), "تعذر الاتصال. تحقق من الإنترنت وحاول مرة أخرى", false);
+      } else {
+        sb.auth.getSession().then(function (res) {
+          if (res.data && res.data.session) { boot(res.data.session.user); }
+          else { showLogin(); }
+        });
+      }
+    </script>
+  </body>
+</html>
