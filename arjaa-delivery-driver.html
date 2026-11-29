@@ -1036,14 +1036,6 @@
           h += '<a class="icon-btn whatsapp" href="https://wa.me/' + esc(intl) + '" target="_top" rel="external noopener" aria-label="واتساب العميل">' + WA_SVG + "</a>";
         }
         h += "</span></div>";
-        if (tel) {
-          h += '<div class="btn-row phone-big-row">';
-          h += '<a class="btn call-big"' + callAttrs + ">" + CALL_SVG + "اتصال بالعميل</a>";
-          h += "</div>";
-        }
-        if (copyNum) {
-          h += '<button type="button" class="btn ghost small copy-num-btn" data-phone-action="copy" data-copy="' + esc(copyNum) + '">' + COPY_SVG + "نسخ الرقم</button>";
-        }
         return h;
       }
 
