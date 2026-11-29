@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
       :root {
         --bg: #edf1f6;
@@ -399,6 +400,114 @@
         min-width: 25px; height: 25px; padding: 0 7px;
         font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center;
       }
+
+      /* ================= Jahez-inspired redesign ================= */
+      :root { --accent: #ee4d1c; --accent-soft: #fdeee8; --teal: #0d9488; --teal-soft: #e0f5f1; }
+      body { background: #eef1f5; }
+      .app-header { border-radius: 0 0 28px 28px; }
+
+      /* Work status: three-state segmented control */
+      .pill.paused { background: var(--amber-soft); color: var(--amber); }
+      .pill.paused .dot { background: #d97706; box-shadow: 0 0 0 4px rgba(217, 119, 6, .16); }
+      .app-header .pill.paused { background: rgba(217, 119, 6, .28); color: #fde9c8; border-color: rgba(255, 255, 255, .28); }
+      .app-header .pill.paused .dot { background: #fbbf24; box-shadow: 0 0 0 4px rgba(251, 191, 36, .25); }
+      .seg { display: flex; gap: 8px; background: #e8edf2; border-radius: 999px; padding: 6px; }
+      .seg-btn {
+        flex: 1; min-height: 58px; border: none; border-radius: 999px;
+        background: transparent; color: var(--muted);
+        font-size: 17.5px; font-weight: 800; padding: 8px 4px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .seg-btn.active[data-work-mode="online"] { background: var(--green); color: #fff; box-shadow: 0 4px 12px rgba(22, 163, 74, .35); }
+      .seg-btn.active[data-work-mode="paused"] { background: #d97706; color: #fff; box-shadow: 0 4px 12px rgba(217, 119, 6, .35); }
+      .seg-btn.active[data-work-mode="offline"] { background: #64748b; color: #fff; box-shadow: 0 4px 12px rgba(100, 116, 139, .35); }
+      .seg-btn[disabled] { opacity: .55; }
+      .track-line { margin-top: 12px; font-size: 15.5px; font-weight: 700; color: var(--muted); text-align: center; }
+      .track-line.live { color: #0d6b31; }
+
+      /* Status chips per stage */
+      .badge.st-new { background: var(--accent-soft); color: var(--accent); }
+      .badge.st-go { background: var(--blue-soft); color: var(--blue-900); }
+      .badge.st-picked { background: var(--teal-soft); color: #0f766e; }
+      .badge.st-go2 { background: #e6e9fb; color: #3730a3; }
+      .badge.st-arrived { background: var(--green-soft); color: #0d6b31; }
+      .badge.st-done { background: var(--green-soft); color: #0d6b31; }
+      .badge.st-fail { background: var(--red-soft); color: var(--red); }
+
+      /* Route block inside the order card */
+      .route { position: relative; margin: 6px 0 12px; padding: 4px 2px; }
+      .route::before {
+        content: ""; position: absolute; top: 22px; bottom: 22px;
+        inset-inline-start: 10px; width: 3px; border-radius: 2px;
+        background: repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 12px);
+      }
+      .rpoint { display: flex; gap: 12px; align-items: flex-start; position: relative; padding: 7px 0; }
+      .rdot { width: 23px; height: 23px; border-radius: 50%; flex: none; margin-top: 3px; border: 3.5px solid #fff; box-shadow: 0 0 0 2px var(--line); z-index: 1; }
+      .rdot.from { background: var(--accent); }
+      .rdot.to { background: var(--green); border-radius: 7px; }
+      .rtext { flex: 1; min-width: 0; line-height: 1.4; }
+      .rtext .rk { display: block; font-size: 14.5px; font-weight: 700; color: var(--muted); }
+      .rtext .rv { display: block; font-size: 20px; font-weight: 800; word-break: break-word; }
+      .rtext .ra { display: block; font-size: 15.5px; font-weight: 600; color: var(--muted); word-break: break-word; }
+      .meta-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+      .mchip {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--blue-softer); border: 1.5px solid var(--line);
+        border-radius: 999px; padding: 6px 13px;
+        font-size: 15.5px; font-weight: 700; color: var(--ink);
+      }
+      .mchip.fee { background: var(--green-soft); border-color: #bbe6c8; color: #0d6b31; }
+      .mchip.dist { background: var(--accent-soft); border-color: #f6cdbd; color: var(--accent); }
+
+      /* Home: current-order mini cards */
+      .mini-card {
+        display: flex; align-items: center; gap: 12px; width: 100%;
+        background: var(--surface); border: none; border-radius: 20px; box-shadow: var(--shadow-sm);
+        padding: 16px; margin-bottom: 12px; text-align: start; color: var(--ink);
+      }
+      .mini-card:active { background: var(--blue-softer); }
+      .mini-card .mno { font-size: 21px; font-weight: 800; white-space: nowrap; }
+      .mini-card .mmid { flex: 1; min-width: 0; }
+      .mini-card .mkit { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .mini-card .mtime { font-size: 14.5px; font-weight: 600; color: var(--muted); }
+      .mini-card .chev { width: 22px; height: 22px; stroke: var(--muted); flex: none; }
+      .empty.small { padding: 22px 16px; }
+
+      /* Map */
+      .map-card { background: var(--surface); border-radius: 22px; box-shadow: var(--shadow); padding: 16px; margin-top: 16px; }
+      .map-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+      .map-head .t { font-size: 20px; font-weight: 800; flex: 1; }
+      .map-state { font-size: 14.5px; font-weight: 700; color: var(--muted); }
+      .map-state.live { color: #0d6b31; }
+      #map { height: 260px; border-radius: 16px; background: #dfe7ee; z-index: 0; }
+      .map-note { margin-top: 10px; font-size: 15px; font-weight: 600; color: var(--muted); line-height: 1.5; }
+      .mdot { width: 20px; height: 20px; border-radius: 50%; border: 3.5px solid #fff; box-shadow: 0 2px 8px rgba(8, 42, 77, .4); }
+      .mdot.driver { background: var(--blue-700); }
+      .mdot.pickup { background: var(--accent); }
+      .mdot.drop { background: var(--green); border-radius: 6px; }
+
+      /* Earnings */
+      .earn-hero {
+        border-radius: 22px; padding: 24px 18px; text-align: center; color: #fff;
+        background: linear-gradient(160deg, var(--blue-950), var(--blue-800));
+        box-shadow: var(--shadow); margin-top: 16px;
+      }
+      .earn-hero .lab { font-size: 16.5px; font-weight: 700; color: #bcd7f8; }
+      .earn-hero .num { font-size: 44px; font-weight: 800; line-height: 1.2; }
+      .stat .num.sm { font-size: 25px; line-height: 1.3; word-break: break-word; }
+      .earn-row, .hist-card {
+        background: var(--surface); border-radius: 18px; box-shadow: var(--shadow-sm);
+        padding: 14px 16px; margin-bottom: 10px;
+        display: flex; align-items: center; gap: 10px;
+      }
+      .earn-row .eno, .hist-card .eno { font-size: 19px; font-weight: 800; white-space: nowrap; }
+      .earn-row .emid, .hist-card .emid { flex: 1; min-width: 0; font-size: 15.5px; font-weight: 600; color: var(--muted); }
+      .earn-row .efee { font-size: 18px; font-weight: 800; color: #0d6b31; white-space: nowrap; }
+      .hist-card .badge { margin-inline-start: 0; }
+
+      /* Five-item bottom nav */
+      .bnav-item { font-size: 13px; padding: 9px 2px 7px; line-height: 1.25; }
+      .bnav-item svg { width: 25px; height: 25px; }
     </style>
   </head>
   <body>
@@ -461,10 +570,12 @@
             <span class="wc-title">حالة العمل</span>
             <span class="pill" data-pill><span class="dot"></span><span data-pill-label>غير متصل</span></span>
           </div>
-          <button class="toggle-btn" data-work-btn type="button" aria-label="بدء العمل أو إنهاؤه">
-            <span class="t-label" data-work-label>بدء العمل</span>
-            <span class="toggle-track"><span class="toggle-knob"></span></span>
-          </button>
+          <div class="seg" role="group" aria-label="حالة العمل">
+            <button class="seg-btn" type="button" data-work-mode="online">متصل</button>
+            <button class="seg-btn" type="button" data-work-mode="paused">متوقف مؤقتاً</button>
+            <button class="seg-btn" type="button" data-work-mode="offline">غير متصل</button>
+          </div>
+          <div class="track-line" id="trackLine">التتبع متوقف — موقعك لا يصل للمشرف</div>
         </div>
 
         <div id="appMsg" class="msg"></div>
@@ -478,41 +589,57 @@
         </div>
 
         <!-- Tab: Home -->
-        <div id="tab-home" class="hidden">
-          <div class="tiles">
-            <button class="tile" type="button" data-goto="orders">
-              <span class="ticon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.6L14 21l-2-1.6L10 21l-2-1.6L6 21z"/><path d="M9 8h6M9 12h6"/></svg></span>
-              <span class="tlabel">طلباتي</span>
-              <span class="tcount hidden" id="tileOrdersCount"></span>
-              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
-            </button>
-            <button class="tile green" type="button" data-goto="home" data-scroll-stats="1">
-              <span class="ticon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>
-              <span class="tlabel">إحصائيات اليوم</span>
-              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
-            </button>
-            <button class="tile amber" type="button" data-goto="account">
-              <span class="ticon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5.4 8-5.4s6.5 1.8 8 5.4"/></svg></span>
-              <span class="tlabel">حسابي</span>
-              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
-            </button>
-          </div>
-
-          <h2 class="sec" id="statsHead">إحصائيات الطلبات</h2>
+        <div id="tab-home">
+          <h2 class="sec">ملخص اليوم</h2>
           <div class="stats-grid">
-            <div class="stat c-blue"><div class="num" id="statToday">0</div><div class="lab">طلبات اليوم</div></div>
-            <div class="stat c-green"><div class="num" id="statDoneToday">0</div><div class="lab">مكتملة اليوم</div></div>
-            <div class="stat c-teal"><div class="num" id="statActive">0</div><div class="lab">طلبات حالية</div></div>
-            <div class="stat c-red"><div class="num" id="statFailedToday">0</div><div class="lab">متعذرة اليوم</div></div>
+            <div class="stat c-blue"><div class="num" id="statToday">0</div><div class="lab">طلبات مستلمة اليوم</div></div>
+            <div class="stat c-green"><div class="num" id="statDoneToday">0</div><div class="lab">طلبات مكتملة اليوم</div></div>
+            <div class="stat c-teal"><div class="num" id="statActive">0</div><div class="lab">طلبات متبقية</div></div>
+            <div class="stat c-navy"><div class="num sm" id="statEarnToday">—</div><div class="lab">أرباح اليوم</div></div>
             <div class="stat c-amber"><div class="num" id="statDoneWeek">0</div><div class="lab">مكتملة هذا الأسبوع</div></div>
+            <div class="stat c-red"><div class="num" id="statFailedToday">0</div><div class="lab">متعذرة اليوم</div></div>
             <div class="stat c-navy"><div class="num" id="statDoneMonth">0</div><div class="lab">مكتملة هذا الشهر</div></div>
           </div>
+
+          <h2 class="sec">الطلبات الحالية</h2>
+          <div id="homeActiveList"></div>
         </div>
 
         <!-- Tab: Orders -->
-        <div id="tab-orders">
+        <div id="tab-orders" class="hidden">
+          <div class="map-card">
+            <div class="map-head">
+              <span class="t">خريطة التتبع</span>
+              <span class="map-state" id="mapState">التتبع متوقف</span>
+            </div>
+            <div id="map"></div>
+            <div class="map-note" id="mapNote">تظهر على الخريطة موقعك ومواقع المطعم والعميل عند توفر إحداثياتها. أزرار الاتجاهات داخل بطاقة الطلب تفتح خرائط جوجل دائماً.</div>
+          </div>
           <h2 class="sec">طلباتي</h2>
           <div id="activeList"></div>
+        </div>
+
+        <!-- Tab: Earnings -->
+        <div id="tab-earnings" class="hidden">
+          <div class="earn-hero">
+            <div class="lab">أرباح اليوم — رسوم التوصيل</div>
+            <div class="num" id="earnToday">—</div>
+          </div>
+          <h2 class="sec">ملخص الأرباح</h2>
+          <div class="stats-grid">
+            <div class="stat c-navy"><div class="num sm" id="earnWeek">—</div><div class="lab">أرباح هذا الأسبوع</div></div>
+            <div class="stat c-teal"><div class="num sm" id="earnMonth">—</div><div class="lab">أرباح هذا الشهر</div></div>
+            <div class="stat c-blue"><div class="num sm" id="earnSalary">—</div><div class="lab">الراتب الشهري</div></div>
+            <div class="stat c-green"><div class="num sm" id="earnDoneToday">0</div><div class="lab">توصيلات مكتملة اليوم</div></div>
+          </div>
+          <h2 class="sec">توصيلات اليوم المكتملة</h2>
+          <div id="earnList"></div>
+        </div>
+
+        <!-- Tab: History -->
+        <div id="tab-history" class="hidden">
+          <h2 class="sec">سجل التوصيلات</h2>
+          <div id="historyList"></div>
         </div>
 
         <!-- Tab: Account -->
@@ -522,6 +649,7 @@
             <span class="avatar" id="accAvatar">—</span>
             <div class="name" id="accName">—</div>
             <div class="no">رقم المندوب: <span id="accNo">—</span></div>
+            <div class="no hidden" id="accVehicle"></div>
             <span class="pill" data-pill><span class="dot"></span><span data-pill-label>غير متصل</span></span>
           </div>
           <div class="acc-zone">
@@ -533,14 +661,22 @@
         <!-- Bottom navigation -->
         <nav class="bottom-nav" aria-label="أقسام اللوحة">
           <div class="bottom-nav-inner">
-            <button class="bnav-item" type="button" data-tab="home">
+            <button class="bnav-item active" type="button" data-tab="home">
               <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>
               الرئيسية
             </button>
-            <button class="bnav-item active" type="button" data-tab="orders">
+            <button class="bnav-item" type="button" data-tab="orders">
               <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.6L14 21l-2-1.6L10 21l-2-1.6L6 21z"/><path d="M9 8h6M9 12h6"/></svg>
               الطلبات
               <span class="tbadge hidden" id="ordersBadge"></span>
+            </button>
+            <button class="bnav-item" type="button" data-tab="earnings">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+              الأرباح
+            </button>
+            <button class="bnav-item" type="button" data-tab="history">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 3"/></svg>
+              سجل التوصيلات
             </button>
             <button class="bnav-item" type="button" data-tab="account">
               <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5.4 8-5.4s6.5 1.8 8 5.4"/></svg>
@@ -552,6 +688,7 @@
 
     </main>
 
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
       var SUPABASE_URL = "https://dozngeuwfpoxfjfpnhgn.supabase.co";
@@ -565,7 +702,7 @@
         user: null, profile: null, driver: null,
         orders: [], ordersSig: "",
         watchId: null, locTimer: null, lastPos: null, locWarned: false,
-        tab: "orders", failOpen: {}, proofBusy: {}, knownIds: null
+        tab: "home", failOpen: {}, proofBusy: {}, knownIds: null, workMode: "offline"
       };
 
       var STATUS_LABELS = {
@@ -578,16 +715,16 @@
       /* No accept stage: the supervisor assigns the order, so the
          driver starts by heading to the kitchen. */
       var NEXT_STEP = {
-        assigned: { label: "التوجه للمطبخ", to: "en_route_pickup" },
-        accepted: { label: "التوجه للمطبخ", to: "en_route_pickup" },
-        en_route_pickup: { label: "تسلم الطلب", to: "picked_up" },
-        picked_up: { label: "التوجه للعميل", to: "en_route_delivery" },
-        en_route_delivery: { label: "الوصول", to: "arrived" }
+        assigned: { label: "الذهاب إلى المطعم", to: "en_route_pickup" },
+        accepted: { label: "الذهاب إلى المطعم", to: "en_route_pickup" },
+        en_route_pickup: { label: "تم الاستلام", to: "picked_up" },
+        picked_up: { label: "الذهاب إلى العميل", to: "en_route_delivery" },
+        en_route_delivery: { label: "الوصول إلى العميل", to: "arrived" }
       };
 
       var DONE_STATUSES = ["delivered", "failed", "cancelled"];
 
-      var STAGE_LABELS = ["توجه للمطبخ", "تسلم", "توجه للعميل", "وصول", "تسليم"];
+      var STAGE_LABELS = ["الذهاب للمطعم", "الاستلام", "الذهاب للعميل", "الوصول", "التسليم"];
       var STAGE_INDEX = {
         new: 0, assigned: 0, accepted: 0,
         en_route_pickup: 1, picked_up: 2, en_route_delivery: 2,
@@ -675,8 +812,8 @@
 
       /* ================= Tabs / bottom navigation ================= */
 
-      var TABS = ["home", "orders", "account"];
-      var TAB_TITLES = { home: "الرئيسية", orders: "الطلبات", account: "حسابي" };
+      var TABS = ["home", "orders", "earnings", "history", "account"];
+      var TAB_TITLES = { home: "الرئيسية", orders: "الطلبات", earnings: "الأرباح", history: "سجل التوصيلات", account: "حسابي" };
 
       function showTab(name) {
         state.tab = name;
@@ -686,6 +823,13 @@
         });
         $("#topTitle").textContent = TAB_TITLES[name] || "";
         window.scrollTo(0, 0);
+        if (name === "orders") {
+          setTimeout(function () {
+            initMap();
+            updateMap();
+            if (mapObj) { try { mapObj.invalidateSize(); } catch (e) {} }
+          }, 90);
+        }
       }
 
       document.querySelectorAll(".bnav-item").forEach(function (b) {
@@ -783,8 +927,14 @@
             $("#accNo").textContent = state.driver.driver_no || "—";
             setAvatar("#driverPhoto", "#driverAvatar", state.driver.photo_url, nm);
             setAvatar("#accPhoto", "#accAvatar", state.driver.photo_url, nm);
+            if (state.driver.vehicle) {
+              var av = $("#accVehicle");
+              av.textContent = "المركبة: " + state.driver.vehicle;
+              av.classList.remove("hidden");
+            }
+            state.workMode = state.driver.is_online ? "online" : "offline";
             showApp();
-            showTab("orders");
+            showTab("home");
             renderWorkState();
             loadOrders();
             if (state.driver.is_online) { startTracking(false); }
@@ -798,32 +948,42 @@
       /* ================= Work / location ================= */
 
       function setWorkBtnsDisabled(dis) {
-        document.querySelectorAll("[data-work-btn]").forEach(function (b) { b.disabled = dis; });
+        document.querySelectorAll("[data-work-mode]").forEach(function (b) { b.disabled = dis; });
       }
 
       function renderWorkState() {
-        var on = !!(state.driver && state.driver.is_online);
+        var mode = state.workMode || (state.driver && state.driver.is_online ? "online" : "offline");
+        var on = mode === "online";
         document.querySelectorAll("[data-pill]").forEach(function (pill) {
-          pill.className = "pill" + (on ? " on" : "");
+          pill.className = "pill" + (on ? " on" : (mode === "paused" ? " paused" : ""));
         });
         document.querySelectorAll("[data-pill-label]").forEach(function (lab) {
-          lab.textContent = on ? "متصل" : "غير متصل";
+          lab.textContent = on ? "متصل" : (mode === "paused" ? "متوقف مؤقتاً" : "غير متصل");
         });
-        document.querySelectorAll("[data-work-btn]").forEach(function (wb) {
-          wb.classList.toggle("is-on", on);
-          wb.setAttribute("aria-checked", on ? "true" : "false");
+        document.querySelectorAll("[data-work-mode]").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-work-mode") === mode);
         });
-        document.querySelectorAll("[data-work-label]").forEach(function (lab) {
-          lab.textContent = on ? "إنهاء العمل" : "بدء العمل";
-        });
+        var tl = $("#trackLine");
+        if (tl) {
+          tl.textContent = on
+            ? "التتبع يعمل — موقعك يصل للمشرف أثناء العمل"
+            : (mode === "paused" ? "التتبع متوقف مؤقتاً — لن تصلك طلبات جديدة" : "التتبع متوقف — اختر «متصل» لبدء العمل");
+          tl.classList.toggle("live", on);
+        }
+        var ms = $("#mapState");
+        if (ms) {
+          ms.textContent = on ? "موقعك يُبث للمشرف" : "التتبع متوقف";
+          ms.classList.toggle("live", on);
+        }
         $("#endWorkBtn").classList.toggle("hidden", !on);
       }
 
       function goOnline(withFix) {
         sb.rpc("driver_set_online", { p_online: true }).then(function (res) {
           setWorkBtnsDisabled(false);
-          if (res.error) { appError("تعذر بدء العمل"); return; }
+          if (res.error) { state.workMode = "offline"; renderWorkState(); appError("تعذر بدء العمل"); return; }
           state.driver.is_online = true;
+          state.workMode = "online";
           state.locWarned = false;
           renderWorkState();
           appOk("بدأ العمل");
@@ -841,7 +1001,9 @@
           function (err) {
             if (err && err.code === 1) {
               setWorkBtnsDisabled(false);
-              appError("الموقع غير مسموح. فعّله من إعدادات الهاتف ثم اضغط «بدء العمل»");
+              state.workMode = "offline";
+              renderWorkState();
+              appError("الموقع غير مسموح. فعّله من إعدادات الهاتف ثم اختر «متصل»");
             } else {
               goOnline(false);
             }
@@ -853,7 +1015,7 @@
       function startTracking(withFirstSend) {
         if (state.watchId !== null || !("geolocation" in navigator)) return;
         state.watchId = navigator.geolocation.watchPosition(
-          function (pos) { state.lastPos = pos; },
+          function (pos) { state.lastPos = pos; updateMap(); },
           function (err) {
             if (err && err.code === 1 && state.driver && state.driver.is_online && !state.locWarned) {
               state.locWarned = true;
@@ -886,21 +1048,47 @@
         stopTracking();
         sb.rpc("driver_set_online", { p_online: false }).then(function () {
           if (state.driver) state.driver.is_online = false;
+          if (state.workMode === "online") state.workMode = "offline";
           renderWorkState();
           if (done) done();
         });
       }
 
-      function toggleWork() {
-        if (state.driver && state.driver.is_online) {
+      /* Three work states on the same driver_set_online backend:
+         "online" is the only state that sets is_online=true and
+         starts location tracking. "paused" and "offline" both set
+         is_online=false; paused is kept as a distinct UI state so
+         the driver can resume with one tap. */
+      function setWorkMode(mode) {
+        if (!state.driver) return;
+        if (mode === "online") {
+          if (state.driver.is_online) { state.workMode = "online"; renderWorkState(); return; }
+          state.workMode = "online";
+          renderWorkState();
+          startWork();
+          return;
+        }
+        if (mode === "paused") {
+          state.workMode = "paused";
+          if (state.driver.is_online) {
+            endWork(function () { renderWorkState(); appOk("توقف مؤقت — لن تصلك طلبات جديدة"); });
+          } else {
+            stopTracking();
+            renderWorkState();
+          }
+          return;
+        }
+        state.workMode = "offline";
+        if (state.driver.is_online) {
           endWork(function () { appOk("انتهى العمل"); });
         } else {
-          startWork();
+          stopTracking();
+          renderWorkState();
         }
       }
 
-      document.querySelectorAll("[data-work-btn]").forEach(function (b) {
-        b.addEventListener("click", toggleWork);
+      document.querySelectorAll("[data-work-mode]").forEach(function (b) {
+        b.addEventListener("click", function () { setWorkMode(b.getAttribute("data-work-mode")); });
       });
 
       $("#endWorkBtn").addEventListener("click", function () {
@@ -959,7 +1147,7 @@
         showTab("orders");
       });
 
-      function renderAll() { renderOrders(); renderHome(); }
+      function renderAll() { renderOrders(); renderHome(); renderHistory(); updateMap(); }
 
       function row(k, v) {
         if (v === null || v === undefined || v === "") return "";
@@ -1058,7 +1246,7 @@
         if (step) {
           h += slideHtml("slide", step.to, step.label);
         } else if (o.status === "arrived") {
-          h += slideHtml("slide-proof", null, "التسليم");
+          h += slideHtml("slide-proof", null, "تم التسليم");
           h += '<input class="file-hidden" id="' + proofId + '" type="file" accept="image/*" capture="environment" data-act="proof" />';
           h += '<div class="proof-name" data-proof-name></div>';
         }
@@ -1073,6 +1261,13 @@
         return h;
       }
 
+      function addrText(a) {
+        if (!a) return "";
+        var s = String(a).trim();
+        if (!s || /^https?:\/\//i.test(s)) return "";
+        return s;
+      }
+
       function orderCard(o) {
         var h = "";
         h += '<article class="card" data-oid="' + esc(o.id) + '">';
@@ -1080,30 +1275,55 @@
         if (o.restaurant_order_no) {
           h += '<span class="rno">طلب المطعم: ' + esc(o.restaurant_order_no) + "</span>";
         }
-        h += '<span class="badge' + (o.status === "assigned" || o.status === "accepted" || o.status === "new" ? "" : " info") + '">' +
+        h += '<span class="badge ' + statusClass(o.status) + '">' +
           esc(STATUS_LABELS[o.status] || o.status) + "</span></div>";
-        if (o.created_at) h += '<div class="otime">' + esc(fmtTime(o.created_at)) + "</div>";
+        if (o.created_at) h += '<div class="otime">وقت استلام الطلب: ' + esc(fmtTime(o.created_at)) + "</div>";
         h += stepsHtml(o);
-        h += '<div class="rows">';
-        h += row("المطبخ", o.kitchen_name);
-        h += row("العميل", o.customer_name);
-        h += row("الحي", o.zone_name);
-        h += row("الوجبات", o.meals_count);
-        /* get_my_orders does not return delivery_fee today; the row
-           renders only when the value is actually present. */
-        if (o.delivery_fee !== null && o.delivery_fee !== undefined && o.delivery_fee !== "") {
-          h += row("رسوم التوصيل", money(o.delivery_fee));
+
+        /* Route: pickup point then customer point, Jahez style */
+        h += '<div class="route">';
+        h += '<div class="rpoint"><span class="rdot from"></span><div class="rtext">' +
+          '<span class="rk">الاستلام من المطعم</span>' +
+          '<span class="rv">' + esc(o.kitchen_name || "—") + "</span>";
+        var pa = addrText(o.pickup_address);
+        if (pa) h += '<span class="ra">' + esc(pa) + "</span>";
+        h += "</div></div>";
+        h += '<div class="rpoint"><span class="rdot to"></span><div class="rtext">' +
+          '<span class="rk">التسليم للعميل</span>' +
+          '<span class="rv">' + esc(o.customer_name || "—") + "</span>";
+        var da = addrText(o.delivery_address);
+        var sub = [o.zone_name, da].filter(function (x) { return !!x; }).join(" — ");
+        if (sub) h += '<span class="ra">' + esc(sub) + "</span>";
+        h += "</div></div></div>";
+
+        /* Meta chips: meals, fee (only when the system returns it),
+           distance (only when coordinates allow computing it) */
+        var chips = "";
+        if (o.meals_count !== null && o.meals_count !== undefined && o.meals_count !== "") {
+          chips += '<span class="mchip">الوجبات: ' + esc(o.meals_count) + "</span>";
         }
-        h += row("التفاصيل", o.details);
-        h += row("ملاحظات", o.notes);
-        h += "</div>";
+        var fee = feeNum(o);
+        if (fee !== null) chips += '<span class="mchip fee">قيمة التوصيل: ' + esc(money(fee)) + "</span>";
+        var dist = orderDistance(o);
+        if (dist !== null) {
+          var target = (o.status === "picked_up" || o.status === "en_route_delivery" || o.status === "arrived") ? "للعميل" : "للمطعم";
+          chips += '<span class="mchip dist">المسافة ' + target + ": " + esc(dist) + " كم</span>";
+        }
+        if (chips) h += '<div class="meta-chips">' + chips + "</div>";
+
+        if (o.details || o.notes) {
+          h += '<div class="rows">';
+          h += row("التفاصيل", o.details);
+          h += row("ملاحظات", o.notes);
+          h += "</div>";
+        }
 
         var pu = locationUrl(o.pickup_address, o.pickup_lat, o.pickup_lng);
         var du = locationUrl(o.delivery_address, o.delivery_lat, o.delivery_lng);
         if (pu || du) {
           h += '<div class="btn-row loc-btns">';
-          if (pu) h += '<a class="btn loc small" target="_blank" rel="noopener" href="' + esc(pu) + '">فتح موقع الاستلام</a>';
-          if (du) h += '<a class="btn loc small" target="_blank" rel="noopener" href="' + esc(du) + '">فتح موقع التسليم</a>';
+          if (pu) h += '<a class="btn loc small" target="_blank" rel="noopener" href="' + esc(pu) + '">الاتجاهات للمطعم</a>';
+          if (du) h += '<a class="btn loc small" target="_blank" rel="noopener" href="' + esc(du) + '">الاتجاهات للعميل</a>';
           h += "</div>";
         }
 
@@ -1181,6 +1401,60 @@
         $("#statFailedToday").textContent = failedToday.length;
         $("#statDoneWeek").textContent = doneWeek.length;
         $("#statDoneMonth").textContent = doneMonth.length;
+
+        /* Earnings: sums of the real delivery_fee values returned by
+           get_my_orders for delivered orders. When no delivered order
+           carries a fee, the honest display is "—", never an invented
+           number. The driver's pay basis in this system is the
+           monthly salary stored on the driver row. */
+        function feeSum(list) {
+          var sum = 0, any = false;
+          list.forEach(function (o) {
+            var f = feeNum(o);
+            if (f !== null) { sum += f; any = true; }
+          });
+          return any ? money(sum) : "—";
+        }
+        var earnT = feeSum(doneToday);
+        $("#statEarnToday").textContent = earnT;
+        $("#earnToday").textContent = earnT;
+        $("#earnWeek").textContent = feeSum(doneWeek);
+        $("#earnMonth").textContent = feeSum(doneMonth);
+        var sal = null;
+        if (state.driver && state.driver.monthly_salary !== null && state.driver.monthly_salary !== undefined && state.driver.monthly_salary !== "") {
+          var sn = Number(state.driver.monthly_salary);
+          if (!isNaN(sn)) sal = sn;
+        }
+        $("#earnSalary").textContent = sal !== null ? money(sal) : "—";
+        $("#earnDoneToday").textContent = doneToday.length;
+        var el = $("#earnList");
+        if (!doneToday.length) {
+          el.innerHTML = '<div class="empty small">لا توجد توصيلات مكتملة اليوم بعد</div>';
+        } else {
+          el.innerHTML = doneToday.map(function (o) {
+            var f = feeNum(o);
+            return '<div class="earn-row"><span class="eno">#' + esc(o.order_no) + "</span>" +
+              '<span class="emid">' + esc(o.kitchen_name || "") + (o.delivered_at ? " — " + esc(fmtTime(o.delivered_at)) : "") + "</span>" +
+              '<span class="efee">' + (f !== null ? esc(money(f)) : "رسوم غير مسجلة") + "</span></div>";
+          }).join("");
+        }
+
+        /* Home: current orders as compact cards; tapping one opens
+           the full card in the Orders tab. */
+        var hl = $("#homeActiveList");
+        if (!active.length) {
+          hl.innerHTML = '<div class="empty small">لا توجد طلبات حالية — ستظهر هنا فور إسناد طلب إليك</div>';
+        } else {
+          hl.innerHTML = active.map(function (o) {
+            return '<button class="mini-card" type="button" data-open-order="' + esc(o.id) + '">' +
+              '<span class="mno">#' + esc(o.order_no) + "</span>" +
+              '<span class="mmid"><span class="mkit">' + esc(o.kitchen_name || "—") + "</span>" +
+              '<span class="mtime">' + (o.created_at ? esc(fmtTime(o.created_at)) : "") + "</span></span>" +
+              '<span class="badge ' + statusClass(o.status) + '">' + esc(STATUS_LABELS[o.status] || o.status) + "</span>" +
+              '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>' +
+              "</button>";
+          }).join("");
+        }
       }
 
       /* ================= Slide control ================= */
@@ -1458,6 +1732,146 @@
           var detail = shortErr(err);
           proofFail(card, nameEl, "تعذر رفع صورة الإثبات" + (detail ? ": " + detail : "") + " — اسحب وحاول مرة أخرى");
         });
+      }
+
+      /* ================= Helpers: fees, status, distance ================= */
+
+      function feeNum(o) {
+        if (!o || o.delivery_fee === null || o.delivery_fee === undefined || o.delivery_fee === "") return null;
+        var n = Number(o.delivery_fee);
+        return isNaN(n) ? null : n;
+      }
+
+      function statusClass(s) {
+        var map = {
+          new: "st-new", assigned: "st-new", accepted: "st-new",
+          en_route_pickup: "st-go", picked_up: "st-picked",
+          en_route_delivery: "st-go2", arrived: "st-arrived",
+          delivered: "st-done", failed: "st-fail", cancelled: "st-fail"
+        };
+        return map[s] || "st-new";
+      }
+
+      function numCoord(v) {
+        if (v === null || v === undefined || v === "") return null;
+        var n = Number(v);
+        return isNaN(n) ? null : n;
+      }
+
+      function haversineKm(lat1, lng1, lat2, lng2) {
+        var R = 6371, rad = Math.PI / 180;
+        var dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      /* Distance from the driver's live position to the current
+         target (restaurant before pickup, customer after). Returns
+         null when coordinates are not available — never guessed. */
+      function orderDistance(o) {
+        if (!state.lastPos) return null;
+        var toCustomer = o.status === "picked_up" || o.status === "en_route_delivery" || o.status === "arrived";
+        var lat = numCoord(toCustomer ? o.delivery_lat : o.pickup_lat);
+        var lng = numCoord(toCustomer ? o.delivery_lng : o.pickup_lng);
+        if (lat === null || lng === null) return null;
+        var km = haversineKm(state.lastPos.coords.latitude, state.lastPos.coords.longitude, lat, lng);
+        return km < 10 ? km.toFixed(1) : String(Math.round(km));
+      }
+
+      /* ================= History (finished orders, read-only) ================= */
+
+      var histSig = "";
+      function renderHistory() {
+        var done = state.orders.filter(function (o) { return isDone(o); });
+        var sig = JSON.stringify(done.map(function (o) { return o.id + o.status; }));
+        if (sig === histSig) return;
+        histSig = sig;
+        var list = $("#historyList");
+        if (!list) return;
+        if (!done.length) {
+          list.innerHTML = '<div class="empty small">لا توجد توصيلات منتهية بعد</div>';
+          return;
+        }
+        list.innerHTML = done.map(function (o) {
+          var f = feeNum(o);
+          var when = o.delivered_at || o.created_at;
+          return '<div class="hist-card"><span class="eno">#' + esc(o.order_no) + "</span>" +
+            '<span class="emid">' + esc(o.kitchen_name || "") + (when ? " — " + esc(fmtTime(when)) : "") +
+            (f !== null ? " — " + esc(money(f)) : "") + "</span>" +
+            '<span class="badge ' + statusClass(o.status) + '">' + esc(STATUS_LABELS[o.status] || o.status) + "</span></div>";
+        }).join("");
+      }
+
+      /* Home mini-card tap -> open the full card in Orders */
+      document.addEventListener("click", function (e) {
+        var t = (e.target && e.target.closest) ? e.target.closest("[data-open-order]") : null;
+        if (!t) return;
+        var id = t.getAttribute("data-open-order");
+        showTab("orders");
+        setTimeout(function () {
+          var c = document.querySelector('[data-oid="' + id + '"]');
+          if (c) c.scrollIntoView({ block: "start" });
+        }, 120);
+      });
+
+      /* ================= Map (Leaflet + OpenStreetMap, free) ================= */
+
+      var mapObj = null, mapLayer = null;
+
+      function mapDot(cls) {
+        return window.L.divIcon({ className: "", html: '<div class="mdot ' + cls + '"></div>', iconSize: [20, 20], iconAnchor: [10, 10] });
+      }
+
+      function initMap() {
+        if (mapObj || !window.L) return;
+        var el = document.getElementById("map");
+        if (!el || !el.offsetParent) return;
+        mapObj = window.L.map("map", { zoomControl: true }).setView([24.7136, 46.6753], 11);
+        window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "© OpenStreetMap", maxZoom: 19
+        }).addTo(mapObj);
+        mapLayer = window.L.layerGroup().addTo(mapObj);
+      }
+
+      function updateMap() {
+        var note = $("#mapNote");
+        if (!window.L) {
+          if (note) note.textContent = "تعذر تحميل الخريطة — استخدم أزرار الاتجاهات داخل بطاقة الطلب لفتح خرائط جوجل.";
+          return;
+        }
+        if (!mapObj) { initMap(); if (!mapObj) return; }
+        if (!mapLayer) return;
+        mapLayer.clearLayers();
+        var pts = [];
+        if (state.lastPos) {
+          var dp = [state.lastPos.coords.latitude, state.lastPos.coords.longitude];
+          window.L.marker(dp, { icon: mapDot("driver") }).addTo(mapLayer).bindPopup("موقعك الحالي");
+          pts.push(dp);
+        }
+        var active = state.orders.filter(function (o) { return !isDone(o); });
+        if (active.length) {
+          var o = active[0];
+          var plat = numCoord(o.pickup_lat), plng = numCoord(o.pickup_lng);
+          if (plat !== null && plng !== null) {
+            window.L.marker([plat, plng], { icon: mapDot("pickup") }).addTo(mapLayer).bindPopup("المطعم: " + esc(o.kitchen_name || ""));
+            pts.push([plat, plng]);
+          }
+          var dlat = numCoord(o.delivery_lat), dlng = numCoord(o.delivery_lng);
+          if (dlat !== null && dlng !== null) {
+            window.L.marker([dlat, dlng], { icon: mapDot("drop") }).addTo(mapLayer).bindPopup("العميل");
+            pts.push([dlat, dlng]);
+          }
+          if (note) {
+            note.textContent = (plat === null && dlat === null)
+              ? "طلب #" + (o.order_no || "") + ": لا توجد إحداثيات محفوظة لمواقعه — استخدم أزرار الاتجاهات داخل بطاقة الطلب لفتح خرائط جوجل."
+              : "الطلب الحالي #" + (o.order_no || "") + " — النقطة البرتقالية: المطعم، الخضراء: العميل، الزرقاء: موقعك.";
+          }
+        } else if (note) {
+          note.textContent = "لا توجد طلبات حالية. عند إسناد طلب إليك تظهر مواقعه هنا عند توفر إحداثياتها.";
+        }
+        if (pts.length === 1) mapObj.setView(pts[0], 14);
+        else if (pts.length > 1) { try { mapObj.fitBounds(pts, { padding: [30, 30] }); } catch (e) {} }
       }
 
       /* ================= Init ================= */
