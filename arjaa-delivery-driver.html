@@ -156,13 +156,14 @@
       .empty svg { width: 40px; height: 40px; stroke: var(--muted); display: block; margin: 0 auto 8px; }
 
       /* ---------- Stats ---------- */
-      .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
       .stat-card {
         background: var(--surface); border-radius: 18px; box-shadow: var(--shadow);
-        padding: 16px 6px 12px; text-align: center;
+        padding: 18px 8px 14px; text-align: center;
       }
-      .stat-card .num { font-size: 32px; font-weight: 900; line-height: 1.15; color: var(--green-dark); }
-      .stat-card .lab { color: var(--muted); font-size: 15px; font-weight: 800; margin-top: 2px; }
+      .stat-card .num { font-size: 42px; font-weight: 900; line-height: 1.1; color: var(--green-dark); }
+      .stat-card .lab { color: var(--muted); font-size: 17px; font-weight: 800; margin-top: 4px; line-height: 1.35; }
+      .stat-card.fail .num { color: var(--red); }
 
       /* ---------- Order cards ---------- */
       .card {
@@ -421,10 +422,14 @@
 
           <button class="btn work-btn" id="workBtn" type="button">بدء العمل</button>
 
+          <h2 class="sec">إحصائيات الطلبات</h2>
           <div class="stats-grid">
             <div class="stat-card"><div class="num" id="statToday">0</div><div class="lab">طلبات اليوم</div></div>
             <div class="stat-card"><div class="num" id="statDoneToday">0</div><div class="lab">مكتملة اليوم</div></div>
-            <div class="stat-card"><div class="num" id="statActive">0</div><div class="lab">حالية الآن</div></div>
+            <div class="stat-card"><div class="num" id="statActive">0</div><div class="lab">طلبات حالية نشطة</div></div>
+            <div class="stat-card fail"><div class="num" id="statFailedToday">0</div><div class="lab">متعذرة اليوم</div></div>
+            <div class="stat-card"><div class="num" id="statDoneWeek">0</div><div class="lab">مكتملة هذا الأسبوع</div></div>
+            <div class="stat-card"><div class="num" id="statDoneMonth">0</div><div class="lab">مكتملة هذا الشهر</div></div>
           </div>
         </div>
 
@@ -1187,12 +1192,38 @@
 
       function renderHome() {
         var now = new Date();
+        var startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        /* Last 7 days including today: from start of the day 6 days ago. */
+        var weekStart = new Date(startOfToday);
+        weekStart.setDate(weekStart.getDate() - 6);
+
         var active = state.orders.filter(function (o) { return !isDone(o); });
         var todayOrders = state.orders.filter(function (o) { return sameDay(o.created_at, now); });
-        var doneToday = todayOrders.filter(function (o) { return o.status === "delivered"; });
+        /* Completed counts are based on delivered_at only (real
+           delivery time returned by get_my_orders), never on
+           created_at or status alone. */
+        var doneToday = state.orders.filter(function (o) { return sameDay(o.delivered_at, now); });
+        /* get_my_orders returns no failed-at timestamp, so failed
+           today is counted by the order's created_at day. */
+        var failedToday = state.orders.filter(function (o) {
+          return o.status === "failed" && sameDay(o.created_at, now);
+        });
+        var doneWeek = state.orders.filter(function (o) {
+          if (!o.delivered_at) return false;
+          var d = new Date(o.delivered_at);
+          return !isNaN(d.getTime()) && d >= weekStart && d <= now;
+        });
+        var doneMonth = state.orders.filter(function (o) {
+          if (!o.delivered_at) return false;
+          var d = new Date(o.delivered_at);
+          return !isNaN(d.getTime()) && d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+        });
         $("#statToday").textContent = todayOrders.length;
         $("#statDoneToday").textContent = doneToday.length;
         $("#statActive").textContent = active.length;
+        $("#statFailedToday").textContent = failedToday.length;
+        $("#statDoneWeek").textContent = doneWeek.length;
+        $("#statDoneMonth").textContent = doneMonth.length;
       }
 
       /* ================= Card actions ================= */
