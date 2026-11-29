@@ -9,7 +9,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
       :root {
         --bg: #edf1f6;
@@ -473,18 +472,67 @@
       .mini-card .chev { width: 22px; height: 22px; stroke: var(--muted); flex: none; }
       .empty.small { padding: 22px 16px; }
 
-      /* Map */
-      .map-card { background: var(--surface); border-radius: 22px; box-shadow: var(--shadow); padding: 16px; margin-top: 16px; }
-      .map-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-      .map-head .t { font-size: 20px; font-weight: 800; flex: 1; }
-      .map-state { font-size: 14.5px; font-weight: 700; color: var(--muted); }
-      .map-state.live { color: #0d6b31; }
-      #map { height: 260px; border-radius: 16px; background: #dfe7ee; z-index: 0; }
-      .map-note { margin-top: 10px; font-size: 15px; font-weight: 600; color: var(--muted); line-height: 1.5; }
-      .mdot { width: 20px; height: 20px; border-radius: 50%; border: 3.5px solid #fff; box-shadow: 0 2px 8px rgba(8, 42, 77, .4); }
-      .mdot.driver { background: var(--blue-700); }
-      .mdot.pickup { background: var(--accent); }
-      .mdot.drop { background: var(--green); border-radius: 6px; }
+      /* Side page (drawer): الرئيسية / حسابي / الطلبات stacked */
+      .menu-btn {
+        width: 48px; height: 48px; border-radius: 14px; flex: none;
+        background: rgba(255, 255, 255, .14); border: 1.5px solid rgba(255, 255, 255, .28);
+        display: flex; align-items: center; justify-content: center; padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .menu-btn svg { width: 26px; height: 26px; stroke: #fff; }
+      .menu-btn:active { background: rgba(255, 255, 255, .26); }
+      .drawer-overlay {
+        position: fixed; inset: 0; z-index: 80;
+        background: rgba(6, 25, 45, .55);
+        opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s ease;
+      }
+      .drawer-overlay.open { opacity: 1; visibility: visible; }
+      .drawer {
+        position: fixed; top: 0; bottom: 0; inset-inline-start: 0; z-index: 90;
+        width: min(300px, 85vw);
+        background: var(--surface); color: var(--ink);
+        box-shadow: -14px 0 34px rgba(6, 38, 77, .25);
+        transform: translateX(105%); transition: transform .28s ease;
+        display: flex; flex-direction: column;
+        padding: calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+        overflow-y: auto;
+      }
+      .drawer.open { transform: translateX(0); }
+      @media (prefers-reduced-motion: reduce) { .drawer, .drawer-overlay { transition: none; } }
+      .drawer-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+      .drawer-head .brand-mark { background: var(--blue-soft); }
+      .drawer-head .dt { flex: 1; min-width: 0; line-height: 1.3; }
+      .drawer-head .dt .a { font-size: 18px; font-weight: 800; }
+      .drawer-head .dt .b { font-size: 13px; font-weight: 700; letter-spacing: 2px; color: var(--muted); direction: ltr; text-align: right; }
+      .drawer-close {
+        width: 44px; height: 44px; border-radius: 12px; flex: none;
+        background: var(--blue-softer); border: 1.5px solid var(--line);
+        display: flex; align-items: center; justify-content: center; padding: 0;
+      }
+      .drawer-close svg { width: 22px; height: 22px; stroke: var(--ink); }
+      .drawer-driver {
+        background: var(--blue-softer); border-radius: 16px; padding: 12px 14px; margin: 10px 0 18px;
+        font-weight: 700; line-height: 1.45;
+      }
+      .drawer-driver .dn { font-size: 19px; font-weight: 800; }
+      .drawer-driver .dno { font-size: 15px; color: var(--muted); font-weight: 600; }
+      .drawer-nav { display: flex; flex-direction: column; gap: 10px; }
+      .drawer-item {
+        display: flex; align-items: center; gap: 13px; width: 100%;
+        min-height: 64px; padding: 12px 16px;
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px;
+        font-size: 20px; font-weight: 800; color: var(--ink); text-align: start;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .drawer-item svg { width: 27px; height: 27px; stroke: var(--blue-800); flex: none; }
+      .drawer-item .dlab { flex: 1; }
+      .drawer-item:active { background: var(--blue-softer); }
+      .drawer-item.active { background: var(--blue-soft); border-color: var(--blue-600); color: var(--blue-900); }
+      .drawer-item .tbadge {
+        background: var(--red); color: #fff; border-radius: 999px;
+        min-width: 27px; height: 27px; padding: 0 8px;
+        font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+      }
 
       /* Earnings */
       .earn-hero {
@@ -545,6 +593,9 @@
 
         <header class="app-header">
           <div class="brand-row">
+            <button class="menu-btn" id="menuBtn" type="button" aria-label="فتح القائمة الجانبية" aria-haspopup="true" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
             <span class="brand-mark" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
             </span>
@@ -607,14 +658,6 @@
 
         <!-- Tab: Orders -->
         <div id="tab-orders" class="hidden">
-          <div class="map-card">
-            <div class="map-head">
-              <span class="t">خريطة التتبع</span>
-              <span class="map-state" id="mapState">التتبع متوقف</span>
-            </div>
-            <div id="map"></div>
-            <div class="map-note" id="mapNote">تظهر على الخريطة موقعك ومواقع المطعم والعميل عند توفر إحداثياتها. أزرار الاتجاهات داخل بطاقة الطلب تفتح خرائط جوجل دائماً.</div>
-          </div>
           <h2 class="sec">طلباتي</h2>
           <div id="activeList"></div>
         </div>
@@ -658,6 +701,50 @@
           </div>
         </div>
 
+        <!-- Side page (drawer) -->
+        <div class="drawer-overlay" id="drawerOverlay"></div>
+        <aside class="drawer" id="drawer" aria-label="القائمة الجانبية" aria-hidden="true">
+          <div class="drawer-head">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
+            </span>
+            <div class="dt">
+              <div class="a">توصيل أرجاء اليمامة</div>
+              <div class="b">ARJAA AL YAMAMAH</div>
+            </div>
+            <button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق القائمة">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+          <div class="drawer-driver">
+            <div class="dn" id="drawerDriverName">—</div>
+            <div class="dno">رقم المندوب: <span id="drawerDriverNo">—</span></div>
+          </div>
+          <nav class="drawer-nav" aria-label="أقسام القائمة الجانبية">
+            <button class="drawer-item active" type="button" data-drawer-tab="home">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>
+              <span class="dlab">الرئيسية</span>
+            </button>
+            <button class="drawer-item" type="button" data-drawer-tab="account">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5.4 8-5.4s6.5 1.8 8 5.4"/></svg>
+              <span class="dlab">حسابي</span>
+            </button>
+            <button class="drawer-item" type="button" data-drawer-tab="orders">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.6L14 21l-2-1.6L10 21l-2-1.6L6 21z"/><path d="M9 8h6M9 12h6"/></svg>
+              <span class="dlab">الطلبات</span>
+              <span class="tbadge hidden" id="drawerOrdersBadge"></span>
+            </button>
+            <button class="drawer-item" type="button" data-drawer-tab="earnings">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+              <span class="dlab">الأرباح</span>
+            </button>
+            <button class="drawer-item" type="button" data-drawer-tab="history">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 3"/></svg>
+              <span class="dlab">سجل التوصيلات</span>
+            </button>
+          </nav>
+        </aside>
+
         <!-- Bottom navigation -->
         <nav class="bottom-nav" aria-label="أقسام اللوحة">
           <div class="bottom-nav-inner">
@@ -670,14 +757,6 @@
               الطلبات
               <span class="tbadge hidden" id="ordersBadge"></span>
             </button>
-            <button class="bnav-item" type="button" data-tab="earnings">
-              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
-              الأرباح
-            </button>
-            <button class="bnav-item" type="button" data-tab="history">
-              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 3"/></svg>
-              سجل التوصيلات
-            </button>
             <button class="bnav-item" type="button" data-tab="account">
               <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5.4 8-5.4s6.5 1.8 8 5.4"/></svg>
               حسابي
@@ -688,7 +767,6 @@
 
     </main>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
       var SUPABASE_URL = "https://dozngeuwfpoxfjfpnhgn.supabase.co";
@@ -821,19 +899,39 @@
         document.querySelectorAll(".bnav-item").forEach(function (b) {
           b.classList.toggle("active", b.getAttribute("data-tab") === name);
         });
+        document.querySelectorAll("[data-drawer-tab]").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-drawer-tab") === name);
+        });
         $("#topTitle").textContent = TAB_TITLES[name] || "";
         window.scrollTo(0, 0);
-        if (name === "orders") {
-          setTimeout(function () {
-            initMap();
-            updateMap();
-            if (mapObj) { try { mapObj.invalidateSize(); } catch (e) {} }
-          }, 90);
-        }
       }
 
       document.querySelectorAll(".bnav-item").forEach(function (b) {
         b.addEventListener("click", function () { showTab(b.getAttribute("data-tab")); });
+      });
+
+      /* ================= Side page (drawer) ================= */
+
+      function openDrawer() {
+        $("#drawer").classList.add("open");
+        $("#drawer").setAttribute("aria-hidden", "false");
+        $("#drawerOverlay").classList.add("open");
+        $("#menuBtn").setAttribute("aria-expanded", "true");
+      }
+      function closeDrawer() {
+        $("#drawer").classList.remove("open");
+        $("#drawer").setAttribute("aria-hidden", "true");
+        $("#drawerOverlay").classList.remove("open");
+        $("#menuBtn").setAttribute("aria-expanded", "false");
+      }
+      $("#menuBtn").addEventListener("click", openDrawer);
+      $("#drawerClose").addEventListener("click", closeDrawer);
+      $("#drawerOverlay").addEventListener("click", closeDrawer);
+      document.querySelectorAll("[data-drawer-tab]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          showTab(b.getAttribute("data-drawer-tab"));
+          closeDrawer();
+        });
       });
       document.querySelectorAll("[data-goto]").forEach(function (b) {
         b.addEventListener("click", function () {
@@ -925,6 +1023,8 @@
             $("#driverNo").textContent = state.driver.driver_no || "—";
             $("#accName").textContent = nm;
             $("#accNo").textContent = state.driver.driver_no || "—";
+            $("#drawerDriverName").textContent = nm;
+            $("#drawerDriverNo").textContent = state.driver.driver_no || "—";
             setAvatar("#driverPhoto", "#driverAvatar", state.driver.photo_url, nm);
             setAvatar("#accPhoto", "#accAvatar", state.driver.photo_url, nm);
             if (state.driver.vehicle) {
@@ -937,7 +1037,13 @@
             showTab("home");
             renderWorkState();
             loadOrders();
-            if (state.driver.is_online) { startTracking(false); }
+            /* On app open the location turns on right away and
+               tracking starts automatically: if the driver was left
+               online, resume the live watch; otherwise start work
+               (which requests the location permission, sets the
+               driver online and begins broadcasting). */
+            if (state.driver.is_online) { startTracking(true); }
+            else { startWork(); }
           })
           .catch(function () {
             showLogin();
@@ -969,11 +1075,6 @@
             ? "التتبع يعمل — موقعك يصل للمشرف أثناء العمل"
             : (mode === "paused" ? "التتبع متوقف مؤقتاً — لن تصلك طلبات جديدة" : "التتبع متوقف — اختر «متصل» لبدء العمل");
           tl.classList.toggle("live", on);
-        }
-        var ms = $("#mapState");
-        if (ms) {
-          ms.textContent = on ? "موقعك يُبث للمشرف" : "التتبع متوقف";
-          ms.classList.toggle("live", on);
         }
         $("#endWorkBtn").classList.toggle("hidden", !on);
       }
@@ -1015,7 +1116,7 @@
       function startTracking(withFirstSend) {
         if (state.watchId !== null || !("geolocation" in navigator)) return;
         state.watchId = navigator.geolocation.watchPosition(
-          function (pos) { state.lastPos = pos; updateMap(); },
+          function (pos) { state.lastPos = pos; },
           function (err) {
             if (err && err.code === 1 && state.driver && state.driver.is_online && !state.locWarned) {
               state.locWarned = true;
@@ -1147,7 +1248,7 @@
         showTab("orders");
       });
 
-      function renderAll() { renderOrders(); renderHome(); renderHistory(); updateMap(); }
+      function renderAll() { renderOrders(); renderHome(); renderHistory(); }
 
       function row(k, v) {
         if (v === null || v === undefined || v === "") return "";
@@ -1347,6 +1448,15 @@
           badge.classList.remove("hidden");
         } else {
           badge.classList.add("hidden");
+        }
+        var dBadge = $("#drawerOrdersBadge");
+        if (dBadge) {
+          if (active.length) {
+            dBadge.textContent = active.length;
+            dBadge.classList.remove("hidden");
+          } else {
+            dBadge.classList.add("hidden");
+          }
         }
         var tileCount = $("#tileOrdersCount");
         if (tileCount) {
@@ -1814,65 +1924,6 @@
           if (c) c.scrollIntoView({ block: "start" });
         }, 120);
       });
-
-      /* ================= Map (Leaflet + OpenStreetMap, free) ================= */
-
-      var mapObj = null, mapLayer = null;
-
-      function mapDot(cls) {
-        return window.L.divIcon({ className: "", html: '<div class="mdot ' + cls + '"></div>', iconSize: [20, 20], iconAnchor: [10, 10] });
-      }
-
-      function initMap() {
-        if (mapObj || !window.L) return;
-        var el = document.getElementById("map");
-        if (!el || !el.offsetParent) return;
-        mapObj = window.L.map("map", { zoomControl: true }).setView([24.7136, 46.6753], 11);
-        window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "© OpenStreetMap", maxZoom: 19
-        }).addTo(mapObj);
-        mapLayer = window.L.layerGroup().addTo(mapObj);
-      }
-
-      function updateMap() {
-        var note = $("#mapNote");
-        if (!window.L) {
-          if (note) note.textContent = "تعذر تحميل الخريطة — استخدم أزرار الاتجاهات داخل بطاقة الطلب لفتح خرائط جوجل.";
-          return;
-        }
-        if (!mapObj) { initMap(); if (!mapObj) return; }
-        if (!mapLayer) return;
-        mapLayer.clearLayers();
-        var pts = [];
-        if (state.lastPos) {
-          var dp = [state.lastPos.coords.latitude, state.lastPos.coords.longitude];
-          window.L.marker(dp, { icon: mapDot("driver") }).addTo(mapLayer).bindPopup("موقعك الحالي");
-          pts.push(dp);
-        }
-        var active = state.orders.filter(function (o) { return !isDone(o); });
-        if (active.length) {
-          var o = active[0];
-          var plat = numCoord(o.pickup_lat), plng = numCoord(o.pickup_lng);
-          if (plat !== null && plng !== null) {
-            window.L.marker([plat, plng], { icon: mapDot("pickup") }).addTo(mapLayer).bindPopup("المطعم: " + esc(o.kitchen_name || ""));
-            pts.push([plat, plng]);
-          }
-          var dlat = numCoord(o.delivery_lat), dlng = numCoord(o.delivery_lng);
-          if (dlat !== null && dlng !== null) {
-            window.L.marker([dlat, dlng], { icon: mapDot("drop") }).addTo(mapLayer).bindPopup("العميل");
-            pts.push([dlat, dlng]);
-          }
-          if (note) {
-            note.textContent = (plat === null && dlat === null)
-              ? "طلب #" + (o.order_no || "") + ": لا توجد إحداثيات محفوظة لمواقعه — استخدم أزرار الاتجاهات داخل بطاقة الطلب لفتح خرائط جوجل."
-              : "الطلب الحالي #" + (o.order_no || "") + " — النقطة البرتقالية: المطعم، الخضراء: العميل، الزرقاء: موقعك.";
-          }
-        } else if (note) {
-          note.textContent = "لا توجد طلبات حالية. عند إسناد طلب إليك تظهر مواقعه هنا عند توفر إحداثياتها.";
-        }
-        if (pts.length === 1) mapObj.setView(pts[0], 14);
-        else if (pts.length > 1) { try { mapObj.fitBounds(pts, { padding: [30, 30] }); } catch (e) {} }
-      }
 
       /* ================= Init ================= */
 
