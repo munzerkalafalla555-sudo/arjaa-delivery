@@ -1021,12 +1021,15 @@
         var display = esc(o.customer_phone);
         var intl = intlDigits(o.customer_phone);
         var copyNum = intl ? "+" + intl : phoneDigits(o.customer_phone);
-        /* Call targets are real tel: anchors with target="_blank" so
-           the link leaves the app frame and reaches the phone
-           system. The capture-phase handler below only stops
-           propagation so no card/slide handler can swallow the tap;
-           the anchor's own tel: navigation does the rest. */
-        var callAttrs = tel ? ' href="' + esc(tel) + '" target="_blank" rel="noopener" data-phone-action="call"' : "";
+        /* Call targets are plain tel: anchors with NO target
+           attribute. target="_blank" on a tel: link makes Android
+           Chrome open an empty tab and swallow the call instead of
+           opening the dialer — that is why tapping call did nothing.
+           A plain tel: anchor hands the number straight to the
+           phone system. The capture-phase handler below only stops
+           propagation (never the default) and adds one dial retry
+           if the tap was swallowed. */
+        var callAttrs = tel ? ' href="' + esc(tel) + '" data-phone-action="call"' : "";
         var h = '<div class="phone-row">';
         if (tel) {
           h += '<a class="num num-link"' + callAttrs + ' aria-label="اتصال بالعميل">' + display + "</a>";
@@ -1038,7 +1041,7 @@
           h += '<a class="icon-btn call"' + callAttrs + ' aria-label="اتصال بالعميل">' + CALL_SVG + "</a>";
         }
         if (intl) {
-          h += '<a class="icon-btn whatsapp" href="https://wa.me/' + esc(intl) + '" target="_top" rel="external noopener" aria-label="واتساب العميل">' + WA_SVG + "</a>";
+          h += '<a class="icon-btn whatsapp" href="https://wa.me/' + esc(intl) + '" target="_blank" rel="noopener" aria-label="واتساب العميل">' + WA_SVG + "</a>";
         }
         h += "</span></div>";
         return h;
@@ -1076,13 +1079,36 @@
         if (!t) return;
         var act = t.getAttribute("data-phone-action");
         if (act === "call") {
-          /* Do NOT preventDefault: the anchor's own tel: navigation
-             with target="_blank" must run so it escapes the app frame
-             to the phone system. Only stop propagation so card and
-             slide handlers cannot swallow the tap. No programmatic
-             navigation of any kind here. */
+          /* Do NOT preventDefault: the plain tel: anchor's own
+             navigation must run and open the dialer. Only stop
+             propagation so card and slide handlers cannot swallow
+             the tap. Fallback: if after the tap the page is still
+             focused and visible (the dialer never opened — e.g. a
+             webview swallowed the tel: navigation), retry the dial
+             once by clicking a temporary tel: anchor. When the
+             dialer does open, the page blurs/hides and the retry
+             is skipped. */
           e.stopPropagation();
           if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          var href = t.getAttribute("href");
+          if (href) {
+            var blurred = false;
+            var onBlur = function () { blurred = true; };
+            window.addEventListener("blur", onBlur);
+            setTimeout(function () {
+              window.removeEventListener("blur", onBlur);
+              if (!blurred && !document.hidden) {
+                try {
+                  var retry = document.createElement("a");
+                  retry.href = href;
+                  retry.style.display = "none";
+                  document.body.appendChild(retry);
+                  retry.click();
+                  document.body.removeChild(retry);
+                } catch (err) {}
+              }
+            }, 450);
+          }
           return;
         }
         e.preventDefault();
